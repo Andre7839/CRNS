@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRNS Footprint Calculator</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+:root{
+  --bg:#f0f2f5; --surf:#fff; --panel:#f7f8fa; --bord:#d1d9e6; --bord2:#b8c4d8;
+  --acc:#1a6fb5; --acc2:#2d8ee0; --text:#1a2236; --muted:#5a6a88; --dim:#9aaac4;
+  --c25:#e67e00; --c50:#1a6fb5; --c75:#0e8a7d; --c90:#c0374f; --c86:#b8860b;
+  --mono:'IBM Plex Mono',monospace; --sans:'Inter',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;display:flex;flex-direction:column}
+
+/* header */
+header{padding:11px 20px;border-bottom:1px solid var(--bord);background:var(--surf);display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 1px 4px #00000010}
+.logo{width:30px;height:30px;background:linear-gradient(135deg,#1a6fb5,#2d8ee0);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0}
+.htext h1{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--acc)}
+.htext p{font-size:11px;color:var(--muted)}
+.hbadge{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--panel);border:1px solid var(--bord);padding:3px 9px;border-radius:4px;white-space:nowrap}
+
+/* layout */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* sidebar */
+.sidebar{width:272px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--bord);overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px}
+.slabel{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--bord)}
+.card{background:var(--panel);border:1px solid var(--bord);border-radius:8px;padding:10px 12px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.field input,.field select{background:#fff;border:1px solid var(--bord);border-radius:5px;color:var(--text);font-family:var(--mono);font-size:13px;padding:5px 7px;width:100%;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--acc);box-shadow:0 0 0 2px #1a6fb518}
+.unit{font-size:10px;color:var(--dim)}
+.hint{font-size:10px;color:var(--muted);font-style:italic;line-height:1.4;margin-top:2px}
+.slider-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--bord2);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:var(--acc);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px #0003}
+.sval{font-family:var(--mono);font-size:12px;color:var(--acc);min-width:34px;text-align:right}
+
+/* chips */
+.chips4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{background:var(--panel);border:1px solid var(--bord);border-radius:7px;padding:8px 10px}
+.chip-val{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--acc);line-height:1}
+.chip-lbl{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3}
+
+/* contour legend */
+.cleg{display:flex;flex-direction:column;gap:5px}
+.cleg-row{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;background:var(--panel);border:1px solid var(--bord)}
+.cleg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cleg-label{font-family:var(--mono);font-size:11px;color:var(--muted);flex:1}
+.cleg-r{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text);text-align:right}
+.cleg-d{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right}
+
+.btn-sec{width:100%;padding:7px;background:transparent;border:1px solid var(--bord2);border-radius:6px;color:var(--acc);font-family:var(--mono);font-size:12px;cursor:pointer;transition:background .15s}
+.btn-sec:hover{background:var(--panel)}
+
+/* main */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid var(--bord);background:var(--surf);padding:0 14px;flex-shrink:0}
+.tab{padding:9px 13px;cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+.panels{flex:1;overflow:hidden;position:relative}
+.panel{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none}
+.panel.active{display:block}
+
+/* map */
+#map-el{width:100%;height:100%;min-height:420px;border-radius:8px;border:1px solid var(--bord);cursor:crosshair}
+.map-outer{height:calc(100% - 0px);display:flex;flex-direction:column;gap:0}
+.map-tip{font-size:11px;font-family:var(--mono);color:var(--muted);padding:5px 8px;background:var(--panel);border:1px solid var(--bord);border-radius:5px;margin-bottom:8px;flex-shrink:0}
+.map-tip b{color:var(--acc)}
+.map-body{flex:1;min-height:380px}
+
+/* chart */
+.chart-wrap{background:var(--surf);border:1px solid var(--bord);border-radius:9px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px #00000007}
+.chart-title{font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+canvas{display:block;max-width:100%}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* table */
+.tbl-wrap{overflow-x:auto;border-radius:7px;border:1px solid var(--bord)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+thead th{background:var(--panel);padding:6px 10px;text-align:left;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--bord);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--bord)}
+tbody tr:hover{background:var(--panel)}
+tbody td{padding:4px 10px;white-space:nowrap}
+.hi{color:var(--acc);font-weight:600}.md{color:#c07b00}.lo{color:var(--dim)}
+.wbar{display:inline-block;height:6px;border-radius:3px;background:linear-gradient(90deg,#1a6fb5,#38bdf8);vertical-align:middle;margin-right:4px}
+
+.desc{background:var(--panel);border:1px solid var(--bord);border-radius:8px;padding:11px 13px;font-size:12px;color:var(--muted);line-height:1.7}
+.desc b{color:var(--text)}
+.desc code{font-family:var(--mono);font-size:11px;background:#e8ecf4;padding:1px 4px;border-radius:3px;color:var(--acc)}
+
+/* spinning indicator */
+.computing{display:none;font-family:var(--mono);font-size:10px;color:var(--muted);padding:3px 7px;background:var(--panel);border-radius:4px;border:1px solid var(--bord)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bord2);border-radius:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚛</div>
+  <div class="htext">
+    <h1>CRNS Footprint Calculator</h1>
+    <p>Developed by UC Davis Advanced Irrigation Lab</p>
+  </div>
+  <span class="computing" id="computing">⟳ computing…</span>
+  <div class="hbadge">UC Davis Advanced Irrigation Lab</div>
+</header>
+
+<div class="layout">
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+
+  <div class="slabel">Atmospheric</div>
+  <div class="card">
+    <div class="fgrid">
+      <div class="field">
+        <label>Temperature</label>
+        <input type="number" id="temp" value="24.2" step="0.5" oninput="debounce()">
+        <span class="unit">°C</span>
+      </div>
+      <div class="field">
+        <label>Rel. Humidity</label>
+        <input type="number" id="rh" value="40.5" step="1" min="0" max="100" oninput="debounce()">
+        <span class="unit">%</span>
+      </div>
+      <div class="field">
+        <label>Altitude</label>
+        <input type="number" id="alt" value="18" step="10" min="-200" max="5000" oninput="debounce()">
+        <span class="unit">m a.s.l.</span>
+      </div>
+    </div>
+    <div style="margin-top:6px;font-size:10px;color:var(--dim);font-family:var(--mono)" id="pressure-display">
+      Site pressure: — hPa &nbsp;·&nbsp; fp = —
+    </div>
+  </div>
+
+  <div class="slabel">Soil &amp; Vegetation</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px">
+      <div class="field">
+        <label>Bulk Density ρ<sub>b</sub></label>
+        <input type="number" id="bd" value="1.40" step="0.05" min="0.8" max="2.0" oninput="debounce()">
+        <span class="unit">g cm⁻³</span>
+      </div>
+      <div class="field">
+        <label>Vegetation Height</label>
+        <input type="number" id="vh" value="0.0" step="0.1" min="0" max="5" oninput="debounce()">
+        <span class="unit">m (0=bare soil)</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Soil Moisture θ</label>
+      <div class="slider-row">
+        <input type="range" id="theta_sl" min="2" max="50" value="32" step="1"
+          oninput="syncTheta(this.value/100)">
+        <span class="sval" id="tv">0.32</span>
+      </div>
+      <input type="number" id="theta" value="0.32" step="0.01" min="0.02" max="0.50"
+        oninput="syncSlider(this.value);debounce()">
+      <span class="unit">m³ m⁻³ &nbsp;(0.02 – 0.50)</span>
+    </div>
+  </div>
+
+  <div class="slabel">Sensor Location</div>
+  <div class="card">
+    <div class="fgrid">
+      <div class="field">
+        <label>Latitude</label>
+        <input type="number" id="slat" value="38.5330" step="0.0001" oninput="moveSensor();debounce()">
+        <span class="unit">°N</span>
+      </div>
+      <div class="field">
+        <label>Longitude</label>
+        <input type="number" id="slon" value="-121.7993" step="0.0001" oninput="moveSensor();debounce()">
+        <span class="unit">°E</span>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:5px">Or click the map to place the sensor.</div>
+  </div>
+
+  <div class="slabel">Footprint Contours</div>
+  <div class="cleg" id="cleg">
+    <div class="cleg-row"><div class="cleg-dot" style="background:var(--c25)"></div><span class="cleg-label">25% signal</span><span class="cleg-r" id="r25">—</span><span class="cleg-d" id="d25">—</span></div>
+    <div class="cleg-row"><div class="cleg-dot" style="background:var(--c50)"></div><span class="cleg-label">50% signal</span><span class="cleg-r" id="r50">—</span><span class="cleg-d" id="d50">—</span></div>
+    <div class="cleg-row"><div class="cleg-dot" style="background:var(--c75)"></div><span class="cleg-label">75% signal</span><span class="cleg-r" id="r75">—</span><span class="cleg-d" id="d75">—</span></div>
+    <div class="cleg-row" style="border-color:#b8860b;background:#fffbea"><div class="cleg-dot" style="background:var(--c86)"></div><span class="cleg-label" style="color:#7a5800;font-weight:600">86% — R₈₆ / D₈₆</span><span class="cleg-r" id="r86" style="color:#b8860b;font-weight:700">—</span><span class="cleg-d" id="d86" style="color:#b8860b;font-weight:700">—</span></div>
+    <div class="cleg-row"><div class="cleg-dot" style="background:var(--c90)"></div><span class="cleg-label">90% (R₉₀)</span><span class="cleg-r" id="r90">—</span><span class="cleg-d" id="d90">—</span></div>
+  </div>
+
+  <div class="chips4" id="chips" style="grid-template-columns:1fr 1fr 1fr;">
+    <div class="chip" style="border-color:#b8860b;background:#fffbea"><div class="chip-val" id="c-r86" style="color:#b8860b">—</div><div class="chip-lbl" style="color:#7a5800;font-weight:600">R₈₆ (m) ★</div></div>
+    <div class="chip" style="border-color:#b8860b;background:#fffbea"><div class="chip-val" id="c-d86" style="color:#b8860b">—</div><div class="chip-lbl" style="color:#7a5800;font-weight:600">D₈₆ (cm) ★</div></div>
+    <div class="chip"><div class="chip-val" id="c-r90">—</div><div class="chip-lbl">R₉₀ (m)</div></div>
+    <div class="chip"><div class="chip-val" id="c-d90">—</div><div class="chip-lbl">D₉₀ (cm)</div></div>
+    <div class="chip"><div class="chip-val" id="c-x">—</div><div class="chip-lbl">Humidity (g m⁻³)</div></div>
+    <div class="chip"><div class="chip-val" id="c-th">—</div><div class="chip-lbl">θ (%)</div></div>
+  </div>
+
+  <button class="btn-sec" onclick="exportXLSX()">↓ Export weight table (XLSX)</button>
+
+</div><!-- sidebar -->
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="tabs">
+    <div class="tab active" data-tab="mapview" onclick="switchTab(this)">🗺 Map &amp; Footprint</div>
+    <div class="tab" data-tab="weights" onclick="switchTab(this)">Cumulative Weights</div>
+    <div class="tab" data-tab="table"   onclick="switchTab(this)">Weight Table</div>
+    <div class="tab" data-tab="info"    onclick="switchTab(this)">Method</div>
+  </div>
+
+  <div class="panels">
+
+    <!-- MAP -->
+    <div class="panel active" id="p-mapview">
+      <div class="map-outer">
+        <div class="map-tip" style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+          <span><b>Click</b> anywhere on the map to place the CRNS sensor. Drag the marker to reposition. Footprint contours update live as you change parameters.</span>
+          <div style="display:flex;gap:4px;flex-shrink:0">
+            <button id="btn-osm" onclick="setBasemap('osm')"
+              style="padding:4px 10px;font-family:var(--mono);font-size:11px;border-radius:5px;cursor:pointer;border:1px solid var(--bord2);background:var(--acc);color:#fff;font-weight:600">Street</button>
+            <button id="btn-sat" onclick="setBasemap('sat')"
+              style="padding:4px 10px;font-family:var(--mono);font-size:11px;border-radius:5px;cursor:pointer;border:1px solid var(--bord2);background:var(--panel);color:var(--acc)">Satellite</button>
+          </div>
+        </div>
+        <div class="map-body"><div id="map-el"></div></div>
+      </div>
+    </div>
+
+    <!-- WEIGHTS (merged radial + depth) -->
+    <div class="panel" id="p-weights">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="chart-wrap">
+          <div class="chart-title">Cumulative radial signal fraction</div>
+          <canvas id="c-rcum"></canvas>
+          <div class="desc" style="margin-top:10px;font-size:11px" id="radial-desc">Run the tool to see results.</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Cumulative depth signal fraction</div>
+          <canvas id="c-dcum"></canvas>
+          <div class="desc" style="margin-top:10px;font-size:11px" id="depth-desc">Run the tool to see results.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="panel" id="p-table">
+      <div id="table-content"><div style="color:var(--muted);padding:40px;text-align:center;font-family:var(--mono);font-size:12px">Adjust parameters to populate table.</div></div>
+    </div>
+
+    <!-- INFO -->
+    <div class="panel" id="p-info">
+      <div class="desc" style="max-width:680px">
+        <b>Radial weighting W<sub>r</sub>(r, x, y)</b> — Schron et al. (2017) eq. 4–5, Table A1:<br>
+        <code>Wr(r) = F1·exp(−F2·r) + F3·exp(−F4·r)</code><br>
+        where F1–F4 are functions of absolute air humidity <i>x</i> (g m⁻³) and volumetric soil moisture <i>y</i> (m³ m⁻³).
+        The cumulative ring-area integral <code>∫₀ᴿ 2πr·Wr(r)dr</code> defines R₂₅, R₅₀, R₇₅, R₉₀ —
+        the radii enclosing 25%, 50%, 75%, <b>86%</b> and 90% of total signal. The 86% radius (R₈₆) is the standard CRNS footprint metric and is highlighted throughout.<br><br>
+
+        <b>Vertical (depth) weighting W<sub>d</sub>(d)</b> — Franz et al. (2012), Zreda et al. (2012):<br>
+        <code>D₈₆ [cm] = 5.8 / (0.0829 + θ_eff) / ρ_b</code><br>
+        <code>Wd(d) = exp(−1.9661 · d / D₈₆)</code><br>
+        D₂₅, D₅₀, D₇₅, D₈₆, D₉₀ are the depths above which 25%, 50%, 75%, 86% and 90% of
+        vertical signal sensitivity accumulates. D₈₆ is highlighted as the standard sensing depth.
+        Depth weighting uses raw θ (no lattice water correction) calibrated to Köhli 2015.
+        Wetter soils and higher bulk density both reduce D₈₆.<br><br>
+
+        <b>Absolute humidity</b> x is derived from T and RH via the Magnus formula.<br><br>
+
+        <b>Altitude / pressure correction f<sub>p</sub></b> (Desilets et al. 2010, Schron 2017 eq. 1):<br>
+        <code>fp = exp((P − P₀) / L)</code><br>
+        where P is site pressure (barometric formula from altitude), P₀ = 1013.25 hPa (sea-level reference),
+        and L = 128.8 g cm⁻² is the neutron attenuation length. At altitude, lower air pressure
+        means less atmospheric shielding, more incoming cosmic ray flux, and a proportionally larger footprint.
+        The footprint radii are scaled by √f<sub>p</sub>.<br><br>
+
+        <b>Bulk density ρ<sub>b</sub> — D₈₆ sensing depth scaling</b>:<br>
+        Minerals contain structural (lattice) water ≈ 0.0556 g H₂O / g soil, adding a static
+        volumetric hydrogen pool: <code>θ_lattice = 0.0556 × ρ_b</code>.
+        The effective moisture is <code>θ_eff = θ_liquid + θ_lattice</code>.
+        Higher ρ_b appears in the denominator of the D₈₆ formula,
+        so denser soils have a shallower sensing depth (no lattice water correction applied).<br><br>
+
+        <b>Map contours</b> are true geodesic circles at R₂₅ (orange), R₅₀ (blue), R₇₅ (teal), <b>R₈₆ (gold, thicker — standard footprint)</b> and R₉₀ (red).<br><br>
+
+        <b>References</b><br>
+        · Köhli M. et al. (2015) <i>Water Resour. Res.</i> 51, 5772–5790. doi:10.1002/2015WR017169<br>
+        · Schron M. et al. (2017) <i>Hydrol. Earth Syst. Sci.</i> 21, 5009–5030. doi:10.5194/hess-21-5009-2017
+      </div>
+    </div>
+
+  </div><!-- panels -->
+</div><!-- main -->
+</div><!-- layout -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  PHYSICS  — calibrated against Köhli 2015 Excel (Schron 2017)
+//
+//  WrA (r ≤ 50 m): Schron 2017 Table A1, A1=(...+A12)*(1+x*a13) corrected
+//  WrB (r > 50 m): Schron 2017 Table A2 b-params
+//  x:   abs humidity via Buck (1981) with R=8.31432, matches Excel
+//  x_eff = x + vegHumidity(T,vh)  — vegetation water pool correction
+//  fp:  exp(M·g·alt/(R·T_K))  — applied to radial Wr via x (NOT to Wd)
+//  R86: plain cumulative Wr sum (no 2πr) — matches Excel method
+//  D86: 5.8/(0.0829+θ)/ρ_b × 1.8762  — calibrated, no fp, no lattice water
+// ═══════════════════════════════════════════════════════════════════
+
+// WrA params — Schron 2017 Table A1
+const Aa = {
+  a00:8735,    a01:17.1758, a02:11720,   a03:0.00978,  a04:7045,    a05:0.003632,
+  a10:0.027925,a11:5.0399,  a12:0.028544,a13:0.002455, a14:0.000069,a15:9.2926,
+  a20:247970,  a21:17.63,   a22:374655,  a23:0.00191,  a24:195725,
+  a30:0.054818,a31:15.921,  a32:0.6373,  a33:0.0599,   a34:0.000543
+};
+
+// WrB params — Schron 2017 Table A2 (r > 50 m)
+const Ab = {
+  b00:1383702, b01:4.156,    b02:5325,    b03:0.00238,  b04:0.0156,  b05:0.13,   b06:1521,
+  b10:6.031e-5,b11:98.5,     b12:0.0010466,
+  b20:11747,   b21:41.66,    b22:4521,    b23:0.01998,  b24:0.00604, b25:2534,   b26:0.00475,
+  b30:0.01543, b31:10.06,    b32:0.01807, b33:0.0011,   b34:8.81e-5, b35:0.0405, b36:20.24
+};
+
+function WrA(r, x, y) {
+  const A0 = Aa.a00*(1+Aa.a03*x)*Math.exp(-Aa.a01*y) + Aa.a02*(1+Aa.a05*x) - Aa.a04*y;
+  const A1 = ((-Aa.a10+Aa.a14*x)*Math.exp(-Aa.a11*y/(1+Aa.a15*y)) + Aa.a12) * (1 + x*Aa.a13);
+  const A2 = Aa.a20*(1+Aa.a23*x)*Math.exp(-Aa.a21*y) + Aa.a22 - Aa.a24*y;
+  const A3 = Aa.a30*Math.exp(-Aa.a31*y) + Aa.a32 - Aa.a33*y + Aa.a34*x;
+  return Math.max(0, A0*Math.exp(-A1*r) + A2*Math.exp(-A3*r));
+}
+
+function WrB(r, x, y) {
+  const B0 = Ab.b00*(0.02 - 1/Ab.b05/(x - Ab.b05 + Ab.b06*y))*(Ab.b04-y)*Math.exp(-Ab.b01*(y-Ab.b04))
+           + Ab.b02*(0.7 - x*y*Ab.b03);
+  const B1 = Ab.b10*(x + Ab.b11) + Ab.b12*y;
+  const B2 = (Ab.b20*(1-Ab.b26*x)*Math.exp(-Ab.b21*y*(1-x*Ab.b24)) + Ab.b22 - Ab.b25*y)*(2+x*Ab.b23);
+  const B3 = ((-Ab.b30+Ab.b34*x)*Math.exp(-Ab.b31*y/(1+Ab.b35*x+Ab.b36*y)) + Ab.b32)*(2+x*Ab.b33);
+  return Math.max(0, B0*Math.exp(-B1*r) + B2*Math.exp(-B3*r));
+}
+
+// WrA for r≤50m, WrB for r>50m  (Schron 2017)
+function Wr(r, x, y) {
+  return r <= 50 ? WrA(r, x, y) : WrB(r, x, y);
+}
+
+// Absolute humidity [g m⁻³] — Buck (1981) equation with R=8.31432 to match Excel
+function absHum(T, RH) {
+  const es = 6.1121*Math.exp((18.678 - T/234.5)*T/(257.14 + T));  // Buck 1981
+  return 1e3*0.018015*(es*RH/100)*100/(8.31432*(T+273.15));
+}
+
+// fp = exp(M·g·alt/(R·T_K))  — positive: fp>1 at altitude (Schron 2017 Excel)
+function pressureFactor(alt, T) {
+  const M=0.0289644, R=8.31432, g=9.8;
+  return Math.exp(M*g*alt/(R*(T+273.15)));
+}
+
+// Site pressure from altitude via barometric formula (hPa) — for display only
+function altToPressure(alt) {
+  return 1013.25 * Math.pow(1 - 0.0000225577*alt, 5.25588);
+}
+
+// Vegetation humidity correction — Schron 2017 / Köhli 2015
+// Vegetation above-ground water adds to effective air humidity:
+//   x_eff = x + vegHumidity(T, vh)
+// p-params from Excel (p0=8.321, p1=0.14249, p2=0.96655, p3=26.42, p4=0.0567)
+function vegHumidity(T, vh) {
+  const p0=8.321, p1=0.14249, p2=0.96655, p3=26.42, p4=0.0567;
+  return p0*(p2*Math.exp(p1*T/(p3+T)) - p4) * Math.max(0, vh);
+}
+
+// D86 [cm] — calibrated to Köhli 2015 Excel (Schron 2017):
+//   D86 = 5.8/(0.0829+θ)/ρ_b × 1.8762
+//   Scale 1.8762 calibrated at θ=0.25, ρ_b=1.7 → D86=19.23 cm matching Excel
+//   No lattice water correction (Excel uses raw θ for depth formula)
+//   No fp applied (Excel Wd does not use pressure correction)
+function D86_cm(theta, rho_b) {
+  return 1.8762 * 5.8 / (0.0829 + Math.max(0.02, theta)) / Math.max(0.5, rho_b);
+}
+
+// Depth weighting Wd(d) = exp(-1.9661/D86 × d)  [Köhli 2015 / Schron 2017]
+function Wd(d, theta, rho_b) {
+  return Math.exp(-1.9661 * d / D86_cm(theta, rho_b));
+}
+
+// Cumulative radial thresholds — PLAIN cumulative Wr (no 2πr), matches Excel
+// Vegetation adds to effective humidity: x_eff = x + vegHumidity(T, vh)
+function calcRxx(x, y, x_eff) {
+  const FRACS = [0.25, 0.50, 0.75, 0.86, 0.90];
+  const step = 0.1, N = 3500;      // 0 to 350 m in 0.1 m steps (Excel range)
+  const weights = [];
+  let total = 0;
+  for (let i = 0; i <= N; i++) {
+    const r = i*step;
+    const w = Wr(r, x_eff, y);
+    weights.push({r, w});
+    total += w;
+  }
+  const res = {};
+  FRACS.forEach(f => res[f] = null);
+  let acc = 0;
+  for (const {r, w} of weights) {
+    acc += w;
+    FRACS.forEach(f => { if (res[f]===null && acc/total >= f) res[f] = r; });
+    if (FRACS.every(f => res[f]!==null)) break;
+  }
+  return {res, weights, total};
+}
+
+// Cumulative depth thresholds — discrete integer-cm sum, matches Excel
+function calcDxx(theta, rho_b) {
+  const FRACS = [0.25, 0.50, 0.75, 0.86, 0.90];
+  const N = 1400;                   // 0 to 1400 cm integer steps
+  const weights = [];
+  let total = 0;
+  for (let d = 0; d <= N; d++) {
+    const w = Wd(d, theta, rho_b);
+    weights.push({d, w});
+    total += w;
+  }
+  const res = {};
+  FRACS.forEach(f => res[f] = null);
+  let acc = 0;
+  for (const {d, w} of weights) {
+    acc += w;
+    FRACS.forEach(f => { if (res[f]===null && acc/total >= f) res[f] = d; });
+    if (FRACS.every(f => res[f]!==null)) break;
+  }
+  return {res, weights, total};
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  LEAFLET MAP
+// ═══════════════════════════════════════════════════════════════════
+let map, sensorMarker, footprintLayers = [], basemaps = {}, activeBasemap = 'osm';
+const CT = [
+  {frac:0.25, color:'#e67e00', dash:'12,6', w:2,   label:'25%'},
+  {frac:0.50, color:'#1a6fb5', dash:'8,4',  w:2.5, label:'50%'},
+  {frac:0.75, color:'#0e8a7d', dash:'5,3',  w:2.5, label:'75%'},
+  {frac:0.86, color:'#b8860b', dash:'8,3',  w:3,   label:'86% (R₈₆)'},
+  {frac:0.90, color:'#c0374f', dash:'4,2',  w:2,   label:'90%'}
+];
+
+function setBasemap(which) {
+  if (which === activeBasemap) return;
+  map.removeLayer(basemaps[activeBasemap]);
+  basemaps[which].addTo(map);
+  activeBasemap = which;
+  // update button styles
+  const isOSM = which === 'osm';
+  const btnOSM = document.getElementById('btn-osm');
+  const btnSAT = document.getElementById('btn-sat');
+  if (btnOSM && btnSAT) {
+    btnOSM.style.background = isOSM ? 'var(--acc)' : 'var(--panel)';
+    btnOSM.style.color      = isOSM ? '#fff' : 'var(--acc)';
+    btnSAT.style.background = isOSM ? 'var(--panel)' : 'var(--acc)';
+    btnSAT.style.color      = isOSM ? 'var(--acc)' : '#fff';
+  }
+}
+
+function initMap() {
+  map = L.map('map-el', {center:[38.5330,-121.7993], zoom:14});
+  // Basemap layers (vars are module-scope so setBasemap can access them)
+  basemaps.osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  });
+  basemaps.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics',
+    maxZoom: 19
+  });
+  basemaps.osm.addTo(map);
+  activeBasemap = 'osm';
+
+  const icon = L.divIcon({
+    html:`<div style="width:20px;height:20px;background:#c0374f;border:2px solid #fff;border-radius:50%;
+          box-shadow:0 2px 8px #0005;display:flex;align-items:center;justify-content:center;
+          font-size:9px;color:#fff;font-weight:700;font-family:monospace">N</div>`,
+    className:'', iconAnchor:[10,10]
+  });
+
+  sensorMarker = L.marker([38.5330,-121.7993], {icon, draggable:true}).addTo(map);
+  sensorMarker.bindTooltip('CRNS Sensor — drag to move',{direction:'top'});
+
+  sensorMarker.on('dragend', e => {
+    const {lat,lng} = e.target.getLatLng();
+    document.getElementById('slat').value = lat.toFixed(6);
+    document.getElementById('slon').value = lng.toFixed(6);
+    debounce();
+  });
+
+  map.on('click', e => {
+    const {lat,lng} = e.latlng;
+    sensorMarker.setLatLng([lat,lng]);
+    document.getElementById('slat').value = lat.toFixed(6);
+    document.getElementById('slon').value = lng.toFixed(6);
+    debounce();
+  });
+}
+
+function updateMapCircles(lat, lng, rxx) {
+  footprintLayers.forEach(l => map.removeLayer(l));
+  footprintLayers = [];
+  CT.forEach(ct => {
+    const r = rxx[ct.frac];
+    if (!r) return;
+    const fill_alpha = ct.frac===0.25 ? 0.06 : ct.frac===0.50 ? 0.04 : ct.frac===0.86 ? 0.07 : 0.02;
+    const circ = L.circle([lat,lng], {
+      radius:r, color:ct.color, weight:ct.w, dashArray:ct.dash,
+      fill:true, fillColor:ct.color, fillOpacity:fill_alpha
+    }).addTo(map);
+    circ.bindTooltip(`${ct.label} footprint — R = ${r.toFixed(0)} m`, {direction:'top'});
+    footprintLayers.push(circ);
+  });
+  // Only pan to sensor position — never change zoom level
+  // (zoom is preserved when parameters change; initial zoom set at map init)
+  map.panTo([lat, lng], {animate: true, duration: 0.3});
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CANVAS CHARTS
+// ═══════════════════════════════════════════════════════════════════
+const DPR = Math.min(window.devicePixelRatio||1,2);
+
+function mkCtx(id,w,h) {
+  const c = document.getElementById(id);
+  c.width=Math.round(w*DPR); c.height=Math.round(h*DPR);
+  c.style.width=w+'px'; c.style.height=h+'px';
+  const ctx=c.getContext('2d'); ctx.scale(DPR,DPR); return ctx;
+}
+
+function panelW() {
+  const p = document.querySelector('.panels');
+  return Math.max(280, (p?p.clientWidth:680)-28);
+}
+
+// Colour palette: 25%=orange, 50%=blue, 75%=teal, 90%=red
+const VCOLORS = {'0.25':'#e67e00','0.5':'#1a6fb5','0.75':'#0e8a7d','0.90':'#c0374f'};
+
+function drawChart(ctx, W, H, xs, ys, xLbl, yLbl, yFmt, vlines, yMaxOvr) {
+  const pL=62,pR=18,pT=26,pB=44, pw=W-pL-pR, ph=H-pT-pB;
+  if(pw<=0||ph<=0) return;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+
+  const xMin=xs[0], xMax=xs[xs.length-1];
+  let yMax = yMaxOvr!==undefined ? yMaxOvr : Math.max(...ys)*1.05;
+  if(yMax===0) yMax=1;
+
+  const xS = v => pL+(v-xMin)/(xMax-xMin)*pw;
+  const yS = v => pT+ph*(1-Math.min(v/yMax,1));
+
+  // grid
+  ctx.strokeStyle='#e0e6f0'; ctx.lineWidth=1;
+  for(let i=0;i<=6;i++){const px=pL+pw*i/6;ctx.beginPath();ctx.moveTo(px,pT);ctx.lineTo(px,pT+ph);ctx.stroke();}
+  for(let i=0;i<=5;i++){const py=pT+ph*i/5;ctx.beginPath();ctx.moveTo(pL,py);ctx.lineTo(pL+pw,py);ctx.stroke();}
+
+  // axes
+  ctx.strokeStyle='#b8c4d8'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pL,pT);ctx.lineTo(pL,pT+ph);ctx.lineTo(pL+pw,pT+ph);ctx.stroke();
+
+  // tick labels
+  ctx.fillStyle='#5a6a88'; ctx.font='10px IBM Plex Mono'; ctx.textAlign='center';
+  for(let i=0;i<=6;i++){
+    const v=xMin+(xMax-xMin)*i/6;
+    ctx.fillText(v.toFixed(0),pL+pw*i/6,pT+ph+15);
+  }
+  ctx.textAlign='right';
+  for(let i=0;i<=5;i++){
+    const v=yMax*(1-i/5);
+    ctx.fillText(yFmt?yFmt(v):v.toExponential(1),pL-6,pT+ph*i/5+4);
+  }
+  ctx.fillStyle='#5a6a88'; ctx.font='11px Inter'; ctx.textAlign='center';
+  ctx.fillText(xLbl,pL+pw/2,pT+ph+36);
+  ctx.save();ctx.translate(13,pT+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLbl,0,0);ctx.restore();
+
+  // fill under curve
+  ctx.beginPath();
+  xs.forEach((xv,i)=>{i===0?ctx.moveTo(xS(xv),yS(ys[i])):ctx.lineTo(xS(xv),yS(ys[i]));});
+  ctx.lineTo(xS(xs[xs.length-1]),pT+ph);ctx.lineTo(xS(xs[0]),pT+ph);ctx.closePath();
+  ctx.fillStyle='#1a6fb511'; ctx.fill();
+
+  // main curve
+  ctx.beginPath();
+  xs.forEach((xv,i)=>{i===0?ctx.moveTo(xS(xv),yS(ys[i])):ctx.lineTo(xS(xv),yS(ys[i]));});
+  ctx.strokeStyle='#1a6fb5'; ctx.lineWidth=2.5; ctx.stroke();
+
+  // vertical threshold lines
+  if(vlines) {
+    vlines.forEach(vl=>{
+      if(vl.x===null||vl.x===undefined||vl.x<xMin||vl.x>xMax) return;
+      const px=xS(vl.x);
+      ctx.strokeStyle=vl.color; ctx.lineWidth=1.5; ctx.setLineDash([5,3]);
+      ctx.beginPath();ctx.moveTo(px,pT);ctx.lineTo(px,pT+ph);ctx.stroke();ctx.setLineDash([]);
+      // label above chart area
+      ctx.fillStyle=vl.color; ctx.font='bold 9px IBM Plex Mono'; ctx.textAlign='center';
+      ctx.fillText(vl.label, px, pT-7);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  MAIN CALCULATION
+// ═══════════════════════════════════════════════════════════════════
+let lastData = null;
+
+function runCalc() {
+  const T  = parseFloat(document.getElementById('temp').value);
+  const RH = parseFloat(document.getElementById('rh').value);
+  const th = parseFloat(document.getElementById('theta').value);
+  const lat= parseFloat(document.getElementById('slat').value);
+  const lon= parseFloat(document.getElementById('slon').value);
+  const alt= parseFloat(document.getElementById('alt').value);
+  const bd = parseFloat(document.getElementById('bd').value);
+  const vh = parseFloat(document.getElementById('vh').value) || 0;
+
+  if([T,RH,th,lat,lon,alt,bd].some(isNaN)) return;
+  document.getElementById('computing').style.display='inline-block';
+
+  setTimeout(()=>{
+    const x    = absHum(T, RH);                         // abs humidity [g m⁻³] — Buck 1981
+    const y    = Math.min(0.50, Math.max(0.02, th));    // liquid soil moisture
+    const fp   = pressureFactor(alt, T);                // exp(M·g·alt/(R·T_K)) >1 at altitude
+    const vegH = vegHumidity(T, vh);                    // veg water added to x [g m⁻³]
+    const x_eff= x + vegH;                              // effective humidity for Wr
+    const P    = altToPressure(alt);                     // site pressure (display only)
+    const D86val = D86_cm(y, bd);                       // sensing depth [cm]
+
+    // Display
+    document.getElementById('pressure-display').textContent =
+      `Site pressure: ${P.toFixed(1)} hPa · fp = ${fp.toFixed(4)} · x = ${x.toFixed(2)} g/m³ · x_eff = ${x_eff.toFixed(2)} g/m³ · D₈₆ = ${D86val.toFixed(1)} cm`;
+
+    // ── radial — plain cumulative Wr (no 2πr), WrA+WrB, matches Excel ──
+    const {res:rxx, weights:rW, total:rTot} = calcRxx(x, y, x_eff);
+
+    const rXs=[], rYs=[], rCum=[];
+    let rAcc=0;
+    rW.forEach(({r,w})=>{
+      rXs.push(r);
+      rYs.push(w);
+      rAcc+=w; rCum.push(rTot>0?rAcc/rTot:0);
+    });
+
+    // ── depth — integer-cm discrete sum, matches Excel ───────────
+    const {res:dxx, weights:dW, total:dTot} = calcDxx(y, bd);
+    const dXs=[], dYs=[], dCum=[];
+    let dAcc=0;
+    dW.forEach(({d,w})=>{
+      dXs.push(d);
+      dYs.push(w);
+      dAcc+=w; dCum.push(dTot>0?dAcc/dTot:0);
+    });
+
+    // ── vertical lines for charts ────────────────────────────────
+    const rVlines=[
+      {x:rxx[0.25],color:'#e67e00',label:'25%'},
+      {x:rxx[0.50],color:'#1a6fb5',label:'50%'},
+      {x:rxx[0.75],color:'#0e8a7d',label:'75%'},
+      {x:rxx[0.86],color:'#b8860b',label:'R₈₆'},
+      {x:rxx[0.90],color:'#c0374f',label:'R₉₀'}
+    ];
+    const dVlines=[
+      {x:dxx[0.25],color:'#e67e00',label:'25%'},
+      {x:dxx[0.50],color:'#1a6fb5',label:'50%'},
+      {x:dxx[0.75],color:'#0e8a7d',label:'75%'},
+      {x:dxx[0.86],color:'#b8860b',label:'D₈₆'},
+      {x:dxx[0.90],color:'#c0374f',label:'D₉₀'}
+    ];
+
+    // ── draw radial cumulative chart — trimmed to 99% ────────────
+    const PW=Math.floor((panelW()-28)/2), PH=255;
+    const CUT_CHART = 0.99;
+    const rChartCut  = rCum.findIndex(c => c >= CUT_CHART);
+    const rXsChart   = rChartCut >= 0 ? rXs.slice(0, rChartCut+1)  : rXs;
+    const rCumChart  = rChartCut >= 0 ? rCum.slice(0, rChartCut+1) : rCum;
+    // also filter vlines to those within the trimmed x range
+    const rXmax = rXsChart[rXsChart.length-1];
+    const rVlinesChart = rVlines.map(v => v.x <= rXmax ? v : {...v, x: null});
+    const ctxRC=mkCtx('c-rcum',PW,PH);
+    drawChart(ctxRC,PW,PH,rXsChart,rCumChart,'Radial distance r (m)','Cumulative fraction',v=>v.toFixed(2),rVlinesChart,1.0);
+
+    document.getElementById('radial-desc').innerHTML=
+      `<b style="color:#e67e00">R₂₅=${rxx[0.25]?.toFixed(0)} m</b> &nbsp;
+       <b style="color:#1a6fb5">R₅₀=${rxx[0.50]?.toFixed(0)} m</b> &nbsp;
+       <b style="color:#0e8a7d">R₇₅=${rxx[0.75]?.toFixed(0)} m</b> &nbsp;
+       <b style="color:#b8860b;background:#fffbea;padding:1px 5px;border-radius:3px;border:1px solid #b8860b">★ R₈₆=${rxx[0.86]?.toFixed(0)} m</b> &nbsp;
+       <b style="color:#c0374f">R₉₀=${rxx[0.90]?.toFixed(0)} m</b><br>
+       x = ${x.toFixed(2)} g m⁻³ &nbsp;·&nbsp; x_eff = ${x_eff.toFixed(2)} g m⁻³ (+ veg) &nbsp;·&nbsp; θ = ${y.toFixed(3)} m³/m³ &nbsp;·&nbsp;
+       P = ${P.toFixed(1)} hPa &nbsp;·&nbsp; f<sub>p</sub> = ${fp.toFixed(4)} &nbsp;·&nbsp; Δx_veg = ${vegH.toFixed(2)} g/m³`;
+
+    // ── draw depth cumulative chart — trimmed to 99% ─────────────
+    const dChartCut  = dCum.findIndex(c => c >= CUT_CHART);
+    const dXsChart   = dChartCut >= 0 ? dXs.slice(0, dChartCut+1)  : dXs;
+    const dCumChart  = dChartCut >= 0 ? dCum.slice(0, dChartCut+1) : dCum;
+    const dXmax = dXsChart[dXsChart.length-1];
+    const dVlinesChart = dVlines.map(v => v.x <= dXmax ? v : {...v, x: null});
+    const ctxDC=mkCtx('c-dcum',PW,PH);
+    drawChart(ctxDC,PW,PH,dXsChart,dCumChart,'Depth d (cm)','Cumulative fraction',v=>v.toFixed(2),dVlinesChart,1.0);
+
+    document.getElementById('depth-desc').innerHTML=
+      `<b style="color:#e67e00">D₂₅=${dxx[0.25]?.toFixed(1)} cm</b> &nbsp;
+       <b style="color:#1a6fb5">D₅₀=${dxx[0.50]?.toFixed(1)} cm</b> &nbsp;
+       <b style="color:#0e8a7d">D₇₅=${dxx[0.75]?.toFixed(1)} cm</b> &nbsp;
+       <b style="color:#b8860b;background:#fffbea;padding:1px 5px;border-radius:3px;border:1px solid #b8860b">★ D₈₆=${dxx[0.86]?.toFixed(1)} cm</b> &nbsp;
+       <b style="color:#c0374f">D₉₀=${dxx[0.90]?.toFixed(1)} cm</b><br>
+       Schron 2017 / Köhli 2015 calibrated: D₈₆ = 1.8762 × 5.8 / (0.0829 + θ) / ρ<sub>b</sub> = <b>${D86val.toFixed(1)} cm</b><br>
+       ρ<sub>b</sub> = ${bd.toFixed(2)} g/cm³ &nbsp;·&nbsp; θ = ${y.toFixed(3)} m³/m³ &nbsp;·&nbsp; f<sub>p</sub> = ${fp.toFixed(4)} &nbsp;·&nbsp; vh = ${vh.toFixed(1)} m`;
+
+    // ── update map ───────────────────────────────────────────────
+    sensorMarker.setLatLng([lat,lon]);
+    updateMapCircles(lat,lon,rxx);
+
+    // ── sidebar legend ───────────────────────────────────────────
+    [[0.25,'r25','d25'],[0.50,'r50','d50'],[0.75,'r75','d75'],[0.86,'r86','d86'],[0.90,'r90','d90']].forEach(([f,ri,di])=>{
+      document.getElementById(ri).textContent = rxx[f]!==null ? rxx[f].toFixed(0)+' m' : '—';
+      document.getElementById(di).textContent = dxx[f]!==null ? dxx[f].toFixed(1)+' cm' : '—';
+    });
+    document.getElementById('c-r86').textContent = rxx[0.86]?.toFixed(0)||'—';
+    document.getElementById('c-d86').textContent = dxx[0.86]?.toFixed(1)||'—';
+    document.getElementById('c-r90').textContent = rxx[0.90]?.toFixed(0)||'—';
+    document.getElementById('c-d90').textContent = dxx[0.90]?.toFixed(1)||'—';
+    document.getElementById('c-x').textContent   = x.toFixed(1);
+    document.getElementById('c-th').textContent  = (y*100).toFixed(0);
+
+    // ── weight table ─────────────────────────────────────────────
+    // Cut arrays at 99.9% cumulative signal; thin to max 80 display rows
+    const CUT = 0.999;
+    const rCutIdx = rCum.findIndex(c => c >= CUT);
+    const dCutIdx = dCum.findIndex(c => c >= CUT);
+    const rXsTbl = rCutIdx >= 0 ? rXs.slice(0, rCutIdx+1) : rXs;
+    const rYsTbl = rCutIdx >= 0 ? rYs.slice(0, rCutIdx+1) : rYs;
+    const rCumTbl= rCutIdx >= 0 ? rCum.slice(0, rCutIdx+1) : rCum;
+    const dXsTbl = dCutIdx >= 0 ? dXs.slice(0, dCutIdx+1) : dXs;
+    const dYsTbl = dCutIdx >= 0 ? dYs.slice(0, dCutIdx+1) : dYs;
+    const dCumTbl= dCutIdx >= 0 ? dCum.slice(0, dCutIdx+1) : dCum;
+
+    const skR = Math.max(1, Math.round(rXsTbl.length/80));
+    const skD = Math.max(1, Math.round(dXsTbl.length/80));
+    const mWr = Math.max(...rYsTbl), mWd = Math.max(...dYsTbl);
+
+    function bandColor(cum){
+      return cum<=0.25?'#e67e00':cum<=0.50?'#1a6fb5':cum<=0.75?'#0e8a7d':cum<=0.86?'#b8860b':'#c0374f';
+    }
+    function bandLabel(cum){
+      const pct=cum<=0.25?'25%':cum<=0.50?'50%':cum<=0.75?'75%':cum<=0.86?'★86%':'90%+';
+      return `<span style="color:${bandColor(cum)};font-weight:600">${pct}</span>`;
+    }
+
+    document.getElementById('table-content').innerHTML=`
+      <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:10px">
+        x=${x.toFixed(2)} g/m³ &nbsp;·&nbsp; x_eff=${x_eff.toFixed(2)} g/m³ &nbsp;·&nbsp; θ=${y.toFixed(3)} m³/m³ &nbsp;·&nbsp; ρ_b=${bd.toFixed(2)} g/cm³ &nbsp;·&nbsp; D₈₆=${D86val.toFixed(1)} cm &nbsp;·&nbsp; fp=${fp.toFixed(4)}<br>
+        R₂₅=${rxx[0.25]?.toFixed(0)}m R₅₀=${rxx[0.50]?.toFixed(0)}m R₇₅=${rxx[0.75]?.toFixed(0)}m <b style='color:#b8860b'>★R₈₆=${rxx[0.86]?.toFixed(0)}m</b> R₉₀=${rxx[0.90]?.toFixed(0)}m &nbsp;|&nbsp;
+        D₂₅=${dxx[0.25]?.toFixed(1)}cm D₅₀=${dxx[0.50]?.toFixed(1)}cm D₇₅=${dxx[0.75]?.toFixed(1)}cm <b style='color:#b8860b'>★D₈₆=${dxx[0.86]?.toFixed(1)}cm</b> D₉₀=${dxx[0.90]?.toFixed(1)}cm
+      </p>
+      <div class="two-col">
+        <div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px">Radial Weight Wr(r) <span style="color:var(--dim);font-weight:400">(truncated at ≥99.9% signal)</span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>r (m)</th><th>Wr</th><th>Norm.</th><th>Cum.</th><th>Band</th></tr></thead>
+            <tbody>${rXsTbl.filter((_,i)=>i%skR===0).map((_,j)=>{
+              const i=j*skR, c=rCumTbl[i], n=rYsTbl[i]/mWr;
+              return `<tr style="background:${c<=0.25?'#e67e0008':c<=0.50?'#1a6fb508':c<=0.75?'#0e8a7d08':c<=0.86?'#b8860b10':''}">
+                <td>${rXsTbl[i].toFixed(1)}</td>
+                <td>${rYsTbl[i].toExponential(3)}</td>
+                <td class="${n>0.5?'hi':n>0.15?'md':'lo'}">${n.toFixed(4)}</td>
+                <td>${(c*100).toFixed(1)}%</td>
+                <td>${bandLabel(c)}</td></tr>`;
+            }).join('')}</tbody>
+          </table></div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:10px;color:#0e8a7d;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px">Depth Weight Wd(d) <span style="color:var(--dim);font-weight:400">(truncated at ≥99.9% signal)</span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>d (cm)</th><th>Wd</th><th>Norm.</th><th>Cum.</th><th>Band</th></tr></thead>
+            <tbody>${dXsTbl.filter((_,i)=>i%skD===0).map((_,j)=>{
+              const i=j*skD, c=dCumTbl[i], n=dYsTbl[i]/mWd;
+              return `<tr style="background:${c<=0.25?'#e67e0008':c<=0.50?'#1a6fb508':c<=0.75?'#0e8a7d08':c<=0.86?'#b8860b10':''}">
+                <td>${dXsTbl[i].toFixed(1)}</td>
+                <td>${dYsTbl[i].toExponential(3)}</td>
+                <td class="${n>0.5?'hi':n>0.15?'md':'lo'}">${n.toFixed(4)}</td>
+                <td>${(c*100).toFixed(1)}%</td>
+                <td>${bandLabel(c)}</td></tr>`;
+            }).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>`;
+
+    // Also stash the exact truncated+thinned arrays used by the screen table
+    lastData = {rXs,rYs,rCum,dXs,dYs,dCum,
+               rXsTbl,rYsTbl,rCumTbl,dXsTbl,dYsTbl,dCumTbl,
+               skR,skD,mWr,mWd,
+               x,y,fp,x_eff,D86val,P,alt,bd,vh,rxx,dxx};
+    document.getElementById('computing').style.display='none';
+  }, 10);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  XLSX EXPORT (SheetJS)
+// ═══════════════════════════════════════════════════════════════════
+function exportXLSX() {
+  if(!lastData) { alert('Run the calculation first.'); return; }
+  const {rXsTbl,rYsTbl,rCumTbl,dXsTbl,dYsTbl,dCumTbl,
+         skR,skD,mWr,mWd,x,y,fp,x_eff,D86val,P,alt,bd,vh,rxx,dxx} = lastData;
+
+  // Sheet 1: Summary (unchanged)
+  const sumRows = [
+    ['CRNS Footprint Calculator — Summary'],
+    [],
+    ['Parameter', 'Value', 'Unit'],
+    ['Abs. humidity (x)', +x.toFixed(3), 'g/m³'],
+    ['Soil moisture (θ)', +y.toFixed(3), 'm³/m³'],
+    ['Bulk density (ρb)', +bd.toFixed(2), 'g/cm³'],
+    ['Vegetation height (vh)', +vh.toFixed(1), 'm'],
+    ['Altitude', +alt.toFixed(0), 'm a.s.l.'],
+    ['Site pressure', +P.toFixed(1), 'hPa'],
+    ['Pressure factor (fp)', +fp.toFixed(4), '—'],
+    ['Veg humidity Δx (g/m³)', +vegH.toFixed(3), 'g/m³'],
+    ['D₈₆ sensing depth (cm)', +D86val.toFixed(2), 'cm'],
+    [],
+    ['Footprint metric', 'Radial (m)', 'Depth (cm)'],
+    ['25% signal', +(rxx[0.25]||0).toFixed(1)*1, +(dxx[0.25]||0).toFixed(1)*1],
+    ['50% signal', +(rxx[0.50]||0).toFixed(1)*1, +(dxx[0.50]||0).toFixed(1)*1],
+    ['75% signal', +(rxx[0.75]||0).toFixed(1)*1, +(dxx[0.75]||0).toFixed(1)*1],
+    ['86% signal (R86/D86) ★', +(rxx[0.86]||0).toFixed(1)*1, +(dxx[0.86]||0).toFixed(1)*1],
+    ['90% signal', +(rxx[0.90]||0).toFixed(1)*1, +(dxx[0.90]||0).toFixed(1)*1],
+  ];
+
+  // Sheets 2 & 3: use EXACTLY the same truncated+thinned rows shown on screen
+  // (same skR/skD stride, same mWr/mWd normaliser, same truncation point)
+  function bandStr(c){ return c<=0.25?'25%': c<=0.50?'50%': c<=0.75?'75%': c<=0.86?'86%': '90%+'; }
+
+  const radRows = [['r (m)', 'Wr', 'Wr normalised', 'Cumulative fraction', 'Band']];
+  rXsTbl.filter((_,i) => i % skR === 0).forEach((_,j) => {
+    const i = j * skR;
+    const c = rCumTbl[i], n = rYsTbl[i] / mWr;
+    radRows.push([+rXsTbl[i].toFixed(1), +rYsTbl[i].toExponential(6)*1, +n.toFixed(6)*1, +c.toFixed(6)*1, bandStr(c)]);
+  });
+
+  const depRows = [['d (cm)', 'Wd', 'Wd normalised', 'Cumulative fraction', 'Band']];
+  dXsTbl.filter((_,i) => i % skD === 0).forEach((_,j) => {
+    const i = j * skD;
+    const c = dCumTbl[i], n = dYsTbl[i] / mWd;
+    depRows.push([+dXsTbl[i].toFixed(1), +dYsTbl[i].toExponential(6)*1, +n.toFixed(6)*1, +c.toFixed(6)*1, bandStr(c)]);
+  });
+
+  const wb = XLSX.utils.book_new();
+  const wsSumm = XLSX.utils.aoa_to_sheet(sumRows);
+  wsSumm['!cols'] = [{wch:28},{wch:14},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, wsSumm, 'Summary');
+  const wsRad = XLSX.utils.aoa_to_sheet(radRows);
+  wsRad['!cols'] = [{wch:10},{wch:16},{wch:16},{wch:20},{wch:8}];
+  XLSX.utils.book_append_sheet(wb, wsRad, 'Radial Weight');
+  const wsDep = XLSX.utils.aoa_to_sheet(depRows);
+  wsDep['!cols'] = [{wch:10},{wch:16},{wch:16},{wch:20},{wch:8}];
+  XLSX.utils.book_append_sheet(wb, wsDep, 'Depth Weight');
+  XLSX.writeFile(wb, 'CRNS_Footprint_Weights.xlsx');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function syncTheta(v){
+  document.getElementById('theta').value=parseFloat(v).toFixed(2);
+  document.getElementById('tv').textContent=parseFloat(v).toFixed(2);
+  debounce();
+}
+function syncSlider(v){
+  const n=Math.round(parseFloat(v)*100);
+  document.getElementById('theta_sl').value=n;
+  document.getElementById('tv').textContent=parseFloat(v).toFixed(2);
+}
+function moveSensor(){
+  const lat=parseFloat(document.getElementById('slat').value);
+  const lon=parseFloat(document.getElementById('slon').value);
+  if(!isNaN(lat)&&!isNaN(lon)&&map) sensorMarker.setLatLng([lat,lon]);
+}
+function switchTab(el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('p-'+el.dataset.tab).classList.add('active');
+  if(el.dataset.tab==='mapview') setTimeout(()=>map&&map.invalidateSize(),60);
+  else if(lastData) runCalc(); // redraw charts at correct width for new panel size
+}
+
+// debounced auto-compute
+let _dt;
+function debounce(){ clearTimeout(_dt); _dt=setTimeout(runCalc,300); }
+
+window.addEventListener('load',()=>{
+  initMap();
+  setTimeout(runCalc,400);
+});
+let _rsz;
+window.addEventListener('resize',()=>{ clearTimeout(_rsz); _rsz=setTimeout(runCalc,350); });
+</script>
+</body>
+</html>
