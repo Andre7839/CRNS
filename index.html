@@ -159,6 +159,11 @@ tbody td{padding:4px 10px;white-space:nowrap}
         <input type="number" id="vh" value="0.0" step="0.1" min="0" max="5" oninput="debounce()">
         <span class="unit">m (0=bare soil)</span>
       </div>
+      <div class="field">
+        <label>Sensor Height above ground</label>
+        <input type="number" id="hs" value="1.0" step="0.1" min="0" max="10" oninput="debounce()">
+        <span class="unit">m &nbsp;(typical 0.5–2 m)</span>
+      </div>
     </div>
     <div class="field">
       <label>Soil Moisture θ</label>
@@ -268,6 +273,11 @@ tbody td{padding:4px 10px;white-space:nowrap}
         where F1–F4 are functions of absolute air humidity <i>x</i> (g m⁻³) and volumetric soil moisture <i>y</i> (m³ m⁻³).
         The cumulative ring-area integral <code>∫₀ᴿ 2πr·Wr(r)dr</code> defines R₂₅, R₅₀, R₇₅, R₉₀ —
         the radii enclosing 25%, 50%, 75%, <b>86%</b> and 90% of total signal. The 86% radius (R₈₆) is the standard CRNS footprint metric and is highlighted throughout.<br><br>
+
+        <b>Sensor height correction h<sub>s</sub></b> — Schron et al. (2017) eq. A5:<br>
+        An elevated sensor reduces the near-field weight relative to far-field, expanding the footprint.<br>
+        <code>Wr<sub>h</sub>(r) = Wr(r) / (1 + 0.0604 × h<sub>s</sub> × exp(−0.0182 · r))</code><br>
+        Effect: ~1.5 m increase in R₈₆ per 0.5 m of sensor height. D₈₆ is unaffected.<br><br>
 
         <b>Vertical (depth) weighting W<sub>d</sub>(d)</b> — Franz et al. (2012), Zreda et al. (2012):<br>
         <code>D₈₆ [cm] = 5.8 / (0.0829 + θ_eff) / ρ_b</code><br>
@@ -396,16 +406,25 @@ function Wd(d, theta, rho_b) {
   return Math.exp(-1.9661 * d / D86_cm(theta, rho_b));
 }
 
+// Sensor height correction — Schron 2017 eq. A5 / Table A1
+// Elevated sensor reduces near-field weight relative to far-field,
+// expanding the footprint: Wr_h = Wr / (1 + c00×hs×exp(-c01×r))
+// c00=0.0604 m⁻¹ (amplitude), c01=0.0182 m⁻¹ (radial decay)
+// Effect: ~1.5 m increase in R86 per 0.5 m of sensor height
+function heightCorr(r, hs) {
+  return 1 / (1 + 0.0604 * Math.max(0, hs) * Math.exp(-0.0182 * r));
+}
+
 // Cumulative radial thresholds — PLAIN cumulative Wr (no 2πr), matches Excel
 // Vegetation adds to effective humidity: x_eff = x + vegHumidity(T, vh)
-function calcRxx(x, y, x_eff) {
+function calcRxx(x, y, x_eff, hs) {
   const FRACS = [0.25, 0.50, 0.75, 0.86, 0.90];
   const step = 0.1, N = 3500;      // 0 to 350 m in 0.1 m steps (Excel range)
   const weights = [];
   let total = 0;
   for (let i = 0; i <= N; i++) {
     const r = i*step;
-    const w = Wr(r, x_eff, y);
+    const w = Wr(r, x_eff, y) * heightCorr(r, hs);  // Schron 2017 height correction
     weights.push({r, w});
     total += w;
   }
@@ -626,6 +645,7 @@ function runCalc() {
   const alt= parseFloat(document.getElementById('alt').value);
   const bd = parseFloat(document.getElementById('bd').value);
   const vh = parseFloat(document.getElementById('vh').value) || 0;
+  const hs = parseFloat(document.getElementById('hs').value) || 0;
 
   if([T,RH,th,lat,lon,alt,bd].some(isNaN)) return;
   document.getElementById('computing').style.display='inline-block';
@@ -641,10 +661,10 @@ function runCalc() {
 
     // Display
     document.getElementById('pressure-display').textContent =
-      `Site pressure: ${P.toFixed(1)} hPa · fp = ${fp.toFixed(4)} · x = ${x.toFixed(2)} g/m³ · x_eff = ${x_eff.toFixed(2)} g/m³ · D₈₆ = ${D86val.toFixed(1)} cm`;
+      `Site pressure: ${P.toFixed(1)} hPa · fp = ${fp.toFixed(4)} · x_eff = ${x_eff.toFixed(2)} g/m³ · D₈₆ = ${D86val.toFixed(1)} cm · hₛ = ${hs.toFixed(1)} m (footprint expands with height)`;
 
     // ── radial — plain cumulative Wr (no 2πr), WrA+WrB, matches Excel ──
-    const {res:rxx, weights:rW, total:rTot} = calcRxx(x, y, x_eff);
+    const {res:rxx, weights:rW, total:rTot} = calcRxx(x, y, x_eff, hs);
 
     const rXs=[], rYs=[], rCum=[];
     let rAcc=0;
@@ -717,7 +737,7 @@ function runCalc() {
        <b style="color:#b8860b;background:#fffbea;padding:1px 5px;border-radius:3px;border:1px solid #b8860b">★ D₈₆=${dxx[0.86]?.toFixed(1)} cm</b> &nbsp;
        <b style="color:#c0374f">D₉₀=${dxx[0.90]?.toFixed(1)} cm</b><br>
        Schron 2017 / Köhli 2015 calibrated: D₈₆ = 1.8762 × 5.8 / (0.0829 + θ) / ρ<sub>b</sub> = <b>${D86val.toFixed(1)} cm</b><br>
-       ρ<sub>b</sub> = ${bd.toFixed(2)} g/cm³ &nbsp;·&nbsp; θ = ${y.toFixed(3)} m³/m³ &nbsp;·&nbsp; f<sub>p</sub> = ${fp.toFixed(4)} &nbsp;·&nbsp; vh = ${vh.toFixed(1)} m`;
+       ρ<sub>b</sub> = ${bd.toFixed(2)} g/cm³ &nbsp;·&nbsp; θ = ${y.toFixed(3)} m³/m³ &nbsp;·&nbsp; f<sub>p</sub> = ${fp.toFixed(4)} &nbsp;·&nbsp; vh = ${vh.toFixed(1)} m &nbsp;·&nbsp; h<sub>s</sub> = ${hs.toFixed(1)} m`;
 
     // ── update map ───────────────────────────────────────────────
     sensorMarker.setLatLng([lat,lon]);
@@ -802,7 +822,7 @@ function runCalc() {
     lastData = {rXs,rYs,rCum,dXs,dYs,dCum,
                rXsTbl,rYsTbl,rCumTbl,dXsTbl,dYsTbl,dCumTbl,
                skR,skD,mWr,mWd,
-               x,y,fp,x_eff,D86val,P,alt,bd,vh,rxx,dxx};
+               x,y,fp,x_eff,D86val,P,alt,bd,vh,hs,rxx,dxx};
     document.getElementById('computing').style.display='none';
   }, 10);
 }
@@ -813,7 +833,7 @@ function runCalc() {
 function exportXLSX() {
   if(!lastData) { alert('Run the calculation first.'); return; }
   const {rXsTbl,rYsTbl,rCumTbl,dXsTbl,dYsTbl,dCumTbl,
-         skR,skD,mWr,mWd,x,y,fp,x_eff,D86val,P,alt,bd,vh,rxx,dxx} = lastData;
+         skR,skD,mWr,mWd,x,y,fp,x_eff,D86val,P,alt,bd,vh,hs,rxx,dxx} = lastData;
 
   // Sheet 1: Summary (unchanged)
   const sumRows = [
@@ -824,6 +844,7 @@ function exportXLSX() {
     ['Soil moisture (θ)', +y.toFixed(3), 'm³/m³'],
     ['Bulk density (ρb)', +bd.toFixed(2), 'g/cm³'],
     ['Vegetation height (vh)', +vh.toFixed(1), 'm'],
+    ['Sensor height (hs)', +hs.toFixed(1), 'm'],
     ['Altitude', +alt.toFixed(0), 'm a.s.l.'],
     ['Site pressure', +P.toFixed(1), 'hPa'],
     ['Pressure factor (fp)', +fp.toFixed(4), '—'],
