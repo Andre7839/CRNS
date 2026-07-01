@@ -231,6 +231,20 @@ tbody td{padding:4px 10px;white-space:nowrap}
     <!-- MAP -->
     <div class="panel active" id="p-mapview">
       <div class="map-outer">
+        <!-- Location search bar -->
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <input id="loc-search" type="text" placeholder="Search location (city, address, coordinates…)"
+            style="flex:1;padding:6px 10px;font-size:12px;font-family:var(--mono);border:1px solid var(--bord2);
+                   border-radius:6px;background:var(--panel);color:var(--txt);outline:none"
+            onkeydown="if(event.key==='Enter')searchLocation()"
+            oninput="clearLocMsg()">
+          <button onclick="searchLocation()"
+            style="padding:6px 14px;font-size:12px;font-family:var(--mono);border-radius:6px;cursor:pointer;
+                   border:1px solid var(--bord2);background:var(--acc);color:#fff;font-weight:600;white-space:nowrap">
+            Go
+          </button>
+        </div>
+        <div id="loc-msg" style="font-size:11px;color:#c0374f;margin-bottom:4px;display:none"></div>
         <div class="map-tip" style="display:flex;align-items:center;gap:10px;justify-content:space-between">
           <span><b>Click</b> anywhere on the map to place the CRNS sensor. Drag the marker to reposition. Footprint contours update live as you change parameters.</span>
           <div style="display:flex;gap:4px;flex-shrink:0">
@@ -488,6 +502,62 @@ const CT = [
   {frac:0.86, color:'#b8860b', dash:'8,3',  w:3,   label:'86% (R₈₆)'},
   {frac:0.90, color:'#c0374f', dash:'4,2',  w:2,   label:'90%'}
 ];
+
+// ── Location search via Nominatim (OpenStreetMap geocoder) ──────────────
+function clearLocMsg() {
+  const m = document.getElementById('loc-msg');
+  if (m) { m.style.display='none'; m.textContent=''; }
+}
+
+function searchLocation() {
+  const inp = document.getElementById('loc-search');
+  const msg = document.getElementById('loc-msg');
+  const q = inp ? inp.value.trim() : '';
+  if (!q) return;
+
+  // First try parsing as "lat, lon" directly
+  const coordMatch = q.match(/^\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*$/);
+  if (coordMatch) {
+    const lat = parseFloat(coordMatch[1]);
+    const lon = parseFloat(coordMatch[2]);
+    if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+      map.setView([lat, lon], 14);
+      sensorMarker.setLatLng([lat, lon]);
+      document.getElementById('slat').value = lat.toFixed(6);
+      document.getElementById('slon').value = lon.toFixed(6);
+      debounce();
+      clearLocMsg();
+      return;
+    }
+  }
+
+  // Otherwise geocode via Nominatim
+  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q);
+  inp.disabled = true;
+  fetch(url, { headers: { 'Accept-Language': 'en', 'User-Agent': 'CRNS-Footprint-Calculator/2.0' } })
+    .then(r => r.json())
+    .then(data => {
+      inp.disabled = false;
+      if (!data || data.length === 0) {
+        msg.textContent = 'Location not found. Try a different name or enter coordinates (lat, lon).';
+        msg.style.display = 'block';
+        return;
+      }
+      const lat = parseFloat(data[0].lat);
+      const lon = parseFloat(data[0].lon);
+      map.setView([lat, lon], 14);
+      sensorMarker.setLatLng([lat, lon]);
+      document.getElementById('slat').value = lat.toFixed(6);
+      document.getElementById('slon').value = lon.toFixed(6);
+      clearLocMsg();
+      debounce();
+    })
+    .catch(() => {
+      inp.disabled = false;
+      msg.textContent = 'Geocoding request failed. Check your connection or enter coordinates directly.';
+      msg.style.display = 'block';
+    });
+}
 
 function setBasemap(which) {
   if (which === activeBasemap) return;
