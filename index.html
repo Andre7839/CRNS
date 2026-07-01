@@ -279,29 +279,33 @@ tbody td{padding:4px 10px;white-space:nowrap}
         <code>Wr<sub>h</sub>(r) = Wr(r) / (1 + 0.0604 × h<sub>s</sub> × exp(−0.0182 · r))</code><br>
         Effect: ~1.5 m increase in R₈₆ per 0.5 m of sensor height. D₈₆ is unaffected.<br><br>
 
-        <b>Vertical (depth) weighting W<sub>d</sub>(d)</b> — Franz et al. (2012), Zreda et al. (2012):<br>
-        <code>D₈₆ [cm] = 5.8 / (0.0829 + θ_eff) / ρ_b</code><br>
-        <code>Wd(d) = exp(−1.9661 · d / D₈₆)</code><br>
+        <b>Vertical (depth) weighting W<sub>d</sub>(d, r)</b> — Köhli et al. (2015), Schrön et al. (2017),
+        exact formulation as implemented in the <a href="https://www.neptoon.org" target="_blank" rel="noopener">neptoon</a>
+        Python package:<br>
+        <code>D₈₆(r) [cm] = (1/ρ_b) × [8.321 + 0.14249×(0.96655+e<sup>−0.01r</sup>)×(20+θ)/(0.0429+θ)]</code><br>
+        <code>Wd(d, r) = exp(−2·d / D₈₆(r))</code><br>
+        <b>D₈₆ depends on radial distance r from the sensor</b> — sensing depth is shallower close to the
+        sensor and deeper further out (Schrön 2017, Fig. 1b). This replaces the distance-independent
+        Franz (2012) formula used in earlier versions of this tool. Since depth sensitivity varies with
+        distance, the depth profile shown here is evaluated at the footprint's characteristic radius
+        (R₈₆ of the horizontal footprint) as a representative single-point summary.
         D₂₅, D₅₀, D₇₅, D₈₆, D₉₀ are the depths above which 25%, 50%, 75%, 86% and 90% of
-        vertical signal sensitivity accumulates. D₈₆ is highlighted as the standard sensing depth.
-        Depth weighting uses raw θ (no lattice water correction) calibrated to Köhli 2015.
-        Wetter soils and higher bulk density both reduce D₈₆.<br><br>
+        vertical signal sensitivity accumulates at that radius.<br><br>
 
-        <b>Absolute humidity</b> x is derived from T and RH via the Magnus formula.<br><br>
+        <b>Absolute humidity</b> x is derived from T and RH via the Buck (1981) equation.<br><br>
 
         <b>Altitude / pressure correction f<sub>p</sub></b> (Desilets et al. 2010, Schron 2017 eq. 1):<br>
-        <code>fp = exp((P − P₀) / L)</code><br>
-        where P is site pressure (barometric formula from altitude), P₀ = 1013.25 hPa (sea-level reference),
-        and L = 128.8 g cm⁻² is the neutron attenuation length. At altitude, lower air pressure
-        means less atmospheric shielding, more incoming cosmic ray flux, and a proportionally larger footprint.
-        The footprint radii are scaled by √f<sub>p</sub>.<br><br>
+        <code>fp = exp(M·g·alt / (R·T_K))</code><br>
+        where M = 0.0289644 kg/mol (molar mass of air), g = 9.8 m/s², R = 8.31432 J/(mol·K),
+        and T_K is air temperature in Kelvin. At altitude, lower air pressure means less atmospheric
+        shielding and more incoming cosmic ray flux. fp is shown for reference but is not directly
+        applied to the radial or depth footprint formulas, which are evaluated at the site's actual
+        humidity and moisture conditions.<br><br>
 
-        <b>Bulk density ρ<sub>b</sub> — D₈₆ sensing depth scaling</b>:<br>
-        Minerals contain structural (lattice) water ≈ 0.0556 g H₂O / g soil, adding a static
-        volumetric hydrogen pool: <code>θ_lattice = 0.0556 × ρ_b</code>.
-        The effective moisture is <code>θ_eff = θ_liquid + θ_lattice</code>.
-        Higher ρ_b appears in the denominator of the D₈₆ formula,
-        so denser soils have a shallower sensing depth (no lattice water correction applied).<br><br>
+        <b>Bulk density ρ<sub>b</sub></b>:<br>
+        Appears directly in the denominator of the D₈₆(r) formula above — denser soils have a
+        shallower sensing depth at every radius. No separate lattice water correction is applied
+        in this formulation; the effect is absorbed into the calibrated 8.321/0.14249 coefficients.<br><br>
 
         <b>Map contours</b> are true geodesic circles at R₂₅ (orange), R₅₀ (blue), R₇₅ (teal), <b>R₈₆ (gold, thicker — standard footprint)</b> and R₉₀ (red).<br><br>
 
@@ -325,7 +329,7 @@ tbody td{padding:4px 10px;white-space:nowrap}
 //  x_eff = x + vegHumidity(T,vh)  — vegetation water pool correction
 //  fp:  exp(M·g·alt/(R·T_K))  — applied to radial Wr via x (NOT to Wd)
 //  R86: plain cumulative Wr sum (no 2πr) — matches Excel method
-//  D86: 5.8/(0.0829+θ)/ρ_b × 1.8762  — calibrated, no fp, no lattice water
+//  D86(r): Köhli 2015/Schrön 2017 neptoon-exact — depends on radial distance
 // ═══════════════════════════════════════════════════════════════════
 
 // WrA params — Schron 2017 Table A1
@@ -392,18 +396,23 @@ function vegHumidity(T, vh) {
   return p0*(p2*Math.exp(p1*T/(p3+T)) - p4) * Math.max(0, vh);
 }
 
-// D86 [cm] — calibrated to Köhli 2015 Excel (Schron 2017):
-//   D86 = 5.8/(0.0829+θ)/ρ_b × 1.8762
-//   Scale 1.8762 calibrated at θ=0.25, ρ_b=1.7 → D86=19.23 cm matching Excel
-//   No lattice water correction (Excel uses raw θ for depth formula)
-//   No fp applied (Excel Wd does not use pressure correction)
-function D86_cm(theta, rho_b) {
-  return 1.8762 * 5.8 / (0.0829 + Math.max(0.02, theta)) / Math.max(0.5, rho_b);
+// D86(r) [cm] — Köhli 2015 / Schrön et al. (2017), exact neptoon formulation.
+//   D86 DEPENDS ON RADIAL DISTANCE r — sensing is shallower near the sensor
+//   and deeper further away (Schrön 2017 Fig. 1b). This replaces the
+//   distance-independent Franz (2012) formula previously used.
+//   D86(r,ρ_b,θ) = (1/ρ_b) × [8.321 + 0.14249×(0.96655+exp(-0.01r))×(20+θ)/(0.0429+θ)]
+function D86_cm(distance, rho_b, theta) {
+  const r = Math.max(0, distance);
+  const y = Math.max(0.02, theta);
+  return (1/Math.max(0.5,rho_b)) * (
+    8.321 + 0.14249*(0.96655+Math.exp(-0.01*r))*(20+y)/(0.0429+y)
+  );
 }
 
-// Depth weighting Wd(d) = exp(-1.9661/D86 × d)  [Köhli 2015 / Schron 2017]
-function Wd(d, theta, rho_b) {
-  return Math.exp(-1.9661 * d / D86_cm(theta, rho_b));
+// Depth weighting Wd(d,r) = exp(-2·d/D86(r))  [Köhli 2015 / Schrön 2017, neptoon-exact]
+// Note the factor of 2 (not 1.9661) — gives 1-exp(-2)=86.47% signal above D86, consistent.
+function Wd(d, distance, rho_b, theta) {
+  return Math.exp(-2 * d / D86_cm(distance, rho_b, theta));
 }
 
 // Sensor height correction — Schron 2017 eq. A5 / Table A1
@@ -439,22 +448,29 @@ function calcRxx(x, y, x_eff, hs) {
   return {res, weights, total};
 }
 
-// Cumulative depth thresholds — discrete integer-cm sum, matches Excel
-function calcDxx(theta, rho_b) {
+// Cumulative depth thresholds — Köhli 2015 / Schrön 2017 (neptoon-exact).
+// D86 depends on radial distance, so the depth profile is evaluated AT the
+// representative footprint radius (R₈₆ of the horizontal footprint) — the
+// distance at which the sensor's overall sensitivity is centred.
+// This correctly reflects Schrön 2017 Fig. 1b: depth sensitivity shrinks
+// near the sensor and grows further out, rather than using one fixed value.
+function calcDxx(theta, rho_b, distance) {
   const FRACS = [0.25, 0.50, 0.75, 0.86, 0.90];
-  const N = 1400;                   // 0 to 1400 cm integer steps
+  const N = 200;                    // 0 to 200 cm, 0.25 cm steps
+  const step = 0.25;
   const weights = [];
   let total = 0;
-  for (let d = 0; d <= N; d++) {
-    const w = Wd(d, theta, rho_b);
+  for (let i = 0; i <= N/step; i++) {
+    const d = i*step;
+    const w = Wd(d, distance, rho_b, theta);
     weights.push({d, w});
-    total += w;
+    total += w*step;
   }
   const res = {};
   FRACS.forEach(f => res[f] = null);
   let acc = 0;
   for (const {d, w} of weights) {
-    acc += w;
+    acc += w*step;
     FRACS.forEach(f => { if (res[f]===null && acc/total >= f) res[f] = d; });
     if (FRACS.every(f => res[f]!==null)) break;
   }
@@ -657,11 +673,6 @@ function runCalc() {
     const vegH = vegHumidity(T, vh);                    // veg water added to x [g m⁻³]
     const x_eff= x + vegH;                              // effective humidity for Wr
     const P    = altToPressure(alt);                     // site pressure (display only)
-    const D86val = D86_cm(y, bd);                       // sensing depth [cm]
-
-    // Display
-    document.getElementById('pressure-display').textContent =
-      `Site pressure: ${P.toFixed(1)} hPa · fp = ${fp.toFixed(4)} · x_eff = ${x_eff.toFixed(2)} g/m³ · D₈₆ = ${D86val.toFixed(1)} cm · hₛ = ${hs.toFixed(1)} m (footprint expands with height)`;
 
     // ── radial — plain cumulative Wr (no 2πr), WrA+WrB, matches Excel ──
     const {res:rxx, weights:rW, total:rTot} = calcRxx(x, y, x_eff, hs);
@@ -674,14 +685,23 @@ function runCalc() {
       rAcc+=w; rCum.push(rTot>0?rAcc/rTot:0);
     });
 
-    // ── depth — integer-cm discrete sum, matches Excel ───────────
-    const {res:dxx, weights:dW, total:dTot} = calcDxx(y, bd);
+    // ── depth — Köhli 2015/Schrön 2017, evaluated at the footprint's
+    //    characteristic radius (R₈₆ of the horizontal footprint), since
+    //    D86 itself depends on distance from the sensor (Schrön 2017 Fig. 1b)
+    const repR = rxx[0.86] || 1.0;                      // representative radius [m]
+    const D86val = D86_cm(repR, bd, y);                  // sensing depth [cm] at that radius
+
+    // Display
+    document.getElementById('pressure-display').textContent =
+      `Site pressure: ${P.toFixed(1)} hPa · fp = ${fp.toFixed(4)} · x_eff = ${x_eff.toFixed(2)} g/m³ · D₈₆(R₈₆) = ${D86val.toFixed(1)} cm · hₛ = ${hs.toFixed(1)} m (footprint expands with height)`;
+
+    const {res:dxx, weights:dW, total:dTot} = calcDxx(y, bd, repR);
     const dXs=[], dYs=[], dCum=[];
     let dAcc=0;
     dW.forEach(({d,w})=>{
       dXs.push(d);
       dYs.push(w);
-      dAcc+=w; dCum.push(dTot>0?dAcc/dTot:0);
+      dAcc+=w*0.25; dCum.push(dTot>0?dAcc/dTot:0);
     });
 
     // ── vertical lines for charts ────────────────────────────────
@@ -736,7 +756,7 @@ function runCalc() {
        <b style="color:#0e8a7d">D₇₅=${dxx[0.75]?.toFixed(1)} cm</b> &nbsp;
        <b style="color:#b8860b;background:#fffbea;padding:1px 5px;border-radius:3px;border:1px solid #b8860b">★ D₈₆=${dxx[0.86]?.toFixed(1)} cm</b> &nbsp;
        <b style="color:#c0374f">D₉₀=${dxx[0.90]?.toFixed(1)} cm</b><br>
-       Schron 2017 / Köhli 2015 calibrated: D₈₆ = 1.8762 × 5.8 / (0.0829 + θ) / ρ<sub>b</sub> = <b>${D86val.toFixed(1)} cm</b><br>
+       Köhli 2015 / Schrön 2017 (neptoon-exact), evaluated at r=R₈₆=${repR.toFixed(0)}m: D₈₆(r) = <b>${D86val.toFixed(1)} cm</b><br>
        ρ<sub>b</sub> = ${bd.toFixed(2)} g/cm³ &nbsp;·&nbsp; θ = ${y.toFixed(3)} m³/m³ &nbsp;·&nbsp; f<sub>p</sub> = ${fp.toFixed(4)} &nbsp;·&nbsp; vh = ${vh.toFixed(1)} m &nbsp;·&nbsp; h<sub>s</sub> = ${hs.toFixed(1)} m`;
 
     // ── update map ───────────────────────────────────────────────
@@ -822,7 +842,7 @@ function runCalc() {
     lastData = {rXs,rYs,rCum,dXs,dYs,dCum,
                rXsTbl,rYsTbl,rCumTbl,dXsTbl,dYsTbl,dCumTbl,
                skR,skD,mWr,mWd,
-               x,y,fp,x_eff,D86val,P,alt,bd,vh,hs,rxx,dxx};
+               x,y,fp,x_eff,D86val,repR,P,alt,bd,vh,hs,rxx,dxx};
     document.getElementById('computing').style.display='none';
   }, 10);
 }
@@ -833,7 +853,7 @@ function runCalc() {
 function exportXLSX() {
   if(!lastData) { alert('Run the calculation first.'); return; }
   const {rXsTbl,rYsTbl,rCumTbl,dXsTbl,dYsTbl,dCumTbl,
-         skR,skD,mWr,mWd,x,y,fp,x_eff,D86val,P,alt,bd,vh,hs,rxx,dxx} = lastData;
+         skR,skD,mWr,mWd,x,y,fp,x_eff,D86val,repR,P,alt,bd,vh,hs,rxx,dxx} = lastData;
 
   // Sheet 1: Summary (unchanged)
   const sumRows = [
@@ -849,7 +869,8 @@ function exportXLSX() {
     ['Site pressure', +P.toFixed(1), 'hPa'],
     ['Pressure factor (fp)', +fp.toFixed(4), '—'],
     ['Veg humidity Δx (g/m³)', +vegH.toFixed(3), 'g/m³'],
-    ['D₈₆ sensing depth (cm)', +D86val.toFixed(2), 'cm'],
+    ['D₈₆ sensing depth at R₈₆ (cm)', +D86val.toFixed(2), 'cm'],
+    ['Representative radius for D₈₆ (m)', +repR.toFixed(1), 'm'],
     [],
     ['Footprint metric', 'Radial (m)', 'Depth (cm)'],
     ['25% signal', +(rxx[0.25]||0).toFixed(1)*1, +(dxx[0.25]||0).toFixed(1)*1],
