@@ -105,6 +105,69 @@ tbody td{padding:4px 10px;white-space:nowrap}
 
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-thumb{background:var(--bord2);border-radius:2px}
+
+/* ── Learn module ─────────────────────────────────────────────────── */
+#p-learn{padding:0;overflow-y:auto}
+.lrn-wrap{max-width:860px;margin:0 auto;padding:24px 20px 40px}
+.lrn-hero{background:linear-gradient(120deg,#1a6fb5 0%,#0e8a7d 100%);border-radius:12px;padding:28px 32px;color:#fff;margin-bottom:24px}
+.lrn-hero h1{font-family:var(--mono);font-size:20px;font-weight:700;margin-bottom:6px}
+.lrn-hero p{font-size:13px;opacity:.88;line-height:1.6;max-width:540px}
+.lrn-progress{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.lrn-prog-dot{width:32px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);cursor:pointer;transition:background .2s}
+.lrn-prog-dot.done{background:rgba(255,255,255,.85)}
+.lrn-prog-dot.active{background:#fff}
+
+.lrn-nav{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.lrn-nav-btn{padding:7px 16px;font-family:var(--mono);font-size:12px;border-radius:20px;cursor:pointer;border:1px solid var(--bord2);background:var(--panel);color:var(--muted);transition:all .15s}
+.lrn-nav-btn:hover{background:#e8ecf4;color:var(--text)}
+.lrn-nav-btn.active{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+
+.lrn-section{display:none}
+.lrn-section.active{display:block}
+
+.lrn-card{background:var(--surf);border:1px solid var(--bord);border-radius:10px;padding:20px 24px;margin-bottom:18px}
+.lrn-card h2{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--acc);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.lrn-card h3{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text);margin:14px 0 6px}
+.lrn-card p{font-size:13px;line-height:1.7;color:var(--text);margin-bottom:10px}
+.lrn-card ul{font-size:13px;line-height:1.8;color:var(--text);padding-left:18px;margin-bottom:10px}
+.lrn-card ul li{margin-bottom:4px}
+
+.lrn-try{background:linear-gradient(135deg,#eaf4ff,#e6f9f7);border:1px solid #b0d8f0;border-left:4px solid var(--acc);border-radius:8px;padding:14px 18px;margin:14px 0}
+.lrn-try .try-head{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.lrn-try ol{font-size:13px;line-height:1.8;color:var(--text);padding-left:18px}
+.lrn-try ol li{margin-bottom:3px}
+.lrn-try .try-note{font-size:11px;font-style:italic;color:var(--muted);margin-top:8px}
+
+.lrn-insight{background:#fff8e6;border:1px solid #f0d080;border-left:4px solid #c8900a;border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13px;color:#5a3e00;line-height:1.6}
+.lrn-insight b{color:#7a5200}
+
+.lrn-key{display:inline-block;background:var(--panel);border:1px solid var(--bord2);border-radius:5px;font-family:var(--mono);font-size:11px;padding:2px 7px;color:var(--acc);font-weight:600}
+
+.lrn-fig{background:var(--panel);border:1px solid var(--bord);border-radius:8px;padding:10px;margin:12px 0;text-align:center}
+.lrn-fig canvas{display:block;margin:0 auto}
+.lrn-fig p{font-size:10px;color:var(--muted);margin-top:6px;font-style:italic}
+
+.lrn-quiz-wrap{background:#f7f8fa;border:1px solid var(--bord);border-radius:10px;padding:18px 22px;margin-top:10px}
+.lrn-quiz-wrap h3{font-family:var(--mono);font-size:13px;color:var(--text);margin-bottom:12px}
+.lrn-q{margin-bottom:16px}
+.lrn-q p{font-size:13px;font-weight:500;margin-bottom:8px}
+.lrn-opt{display:flex;flex-direction:column;gap:5px}
+.lrn-opt label{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid var(--bord);background:#fff;transition:background .15s}
+.lrn-opt label:hover{background:#eaf4ff}
+.lrn-opt input[type=radio]{margin-top:2px;flex-shrink:0}
+.lrn-feedback{font-size:12px;margin-top:6px;padding:6px 10px;border-radius:5px;display:none}
+.lrn-feedback.correct{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+.lrn-feedback.wrong{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+.lrn-check-btn{margin-top:10px;padding:8px 20px;font-family:var(--mono);font-size:12px;border-radius:6px;cursor:pointer;border:1px solid var(--bord2);background:var(--acc);color:#fff;font-weight:600}
+.lrn-check-btn:hover{background:var(--acc2)}
+
+.lrn-footer{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--bord)}
+.lrn-footer-btn{padding:9px 22px;font-family:var(--mono);font-size:12px;border-radius:8px;cursor:pointer;border:1px solid var(--bord2);transition:all .15s}
+.lrn-prev{background:var(--panel);color:var(--muted)}
+.lrn-prev:hover{color:var(--text);background:#e8ecf4}
+.lrn-next{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.lrn-next:hover{background:var(--acc2)}
+.lrn-step-label{font-family:var(--mono);font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -224,6 +287,7 @@ tbody td{padding:4px 10px;white-space:nowrap}
     <div class="tab" data-tab="weights" onclick="switchTab(this)">Cumulative Weights</div>
     <div class="tab" data-tab="table"   onclick="switchTab(this)">Weight Table</div>
     <div class="tab" data-tab="info"    onclick="switchTab(this)">Method</div>
+    <div class="tab" data-tab="learn"   onclick="switchTab(this)">📚 Learn</div>
   </div>
 
   <div class="panels">
@@ -327,6 +391,11 @@ tbody td{padding:4px 10px;white-space:nowrap}
         · Köhli M. et al. (2015) <i>Water Resour. Res.</i> 51, 5772–5790. doi:10.1002/2015WR017169<br>
         · Schron M. et al. (2017) <i>Hydrol. Earth Syst. Sci.</i> 21, 5009–5030. doi:10.5194/hess-21-5009-2017
       </div>
+    </div>
+
+    <!-- LEARN MODULE -->
+    <div class="panel" id="p-learn">
+      <div id="learn-root"></div>
     </div>
 
   </div><!-- panels -->
@@ -579,8 +648,8 @@ function setBasemap(which) {
 function initMap() {
   map = L.map('map-el', {center:[38.5330,-121.7993], zoom:14});
   // Basemap layers (vars are module-scope so setBasemap can access them)
-  basemaps.osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  basemaps.osm = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri — Source: Esri, HERE, Garmin, USGS',
     maxZoom: 19
   });
   basemaps.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -1015,9 +1084,426 @@ function debounce(){ clearTimeout(_dt); _dt=setTimeout(runCalc,300); }
 window.addEventListener('load',()=>{
   initMap();
   setTimeout(runCalc,400);
+  initLearn();
 });
 let _rsz;
 window.addEventListener('resize',()=>{ clearTimeout(_rsz); _rsz=setTimeout(runCalc,350); });
+
+// ═══════════════════════════════════════════════════════════════════
+//  LEARN MODULE
+// ═══════════════════════════════════════════════════════════════════
+
+const LEARN_SECTIONS = [
+  {
+    id:'intro', title:'What is CRNS?', icon:'🌌',
+    content:`
+    <div class="lrn-card">
+      <h2>🌌 What is Cosmic-Ray Neutron Sensing?</h2>
+      <p>Every second, high-energy particles from outer space — called <strong>cosmic rays</strong> — bombard Earth's atmosphere. When they collide with atmospheric atoms, they produce a cascade of secondary particles, including <strong>fast neutrons</strong>.</p>
+      <p>These fast neutrons travel down to the soil surface. When they hit <strong>hydrogen atoms</strong> in water (H₂O), they slow down and become <em>thermal</em> (slow) neutrons — a process called <strong>moderation</strong>. Hydrogen is uniquely efficient at this because it has nearly the same mass as a neutron.</p>
+      <p>A CRNS sensor sits above the ground and counts the number of <strong>epithermal neutrons</strong> (those that have been partially slowed but not fully absorbed). The wetter the soil, the more hydrogen present, the more neutrons get slowed down and absorbed — so the <strong>neutron count decreases as soil moisture increases</strong>.</p>
+      <h3>Why is this powerful?</h3>
+      <ul>
+        <li>Non-invasive — no soil disturbance, no buried sensors</li>
+        <li>Samples a large area (~100–300 m radius) and depth (~15–80 cm)</li>
+        <li>Continuous, high temporal resolution (hourly averages)</li>
+        <li>Sensitive to <em>all</em> hydrogen sources: soil water, vegetation, surface water, snow</li>
+      </ul>
+      <div class="lrn-insight"><b>Key equation:</b> The more water in the soil, the fewer fast neutrons detected above ground. This inverse relationship is used to convert neutron counts to volumetric soil moisture (θ) using calibration equations (Desilets et al. 2010, Köhli et al. 2021).</div>
+    </div>
+
+    <div class="lrn-card">
+      <h2>📡 What Does the Sensor Actually Measure?</h2>
+      <p>The CRNS sensor is a cylindrical detector (typically 50–100 cm long) filled with a neutron-sensitive gas (e.g. ³He or BF₃). It is mounted on a mast, typically <strong>0.5–2 m above the ground surface</strong>.</p>
+      <p>Detected neutrons do not come from a single point — they come from an entire surrounding area. This area is the <strong>sensor footprint</strong>: a circular zone where soil moisture conditions influence the neutron count.</p>
+      <div class="lrn-insight"><b>Think of it like a camera lens:</b> the "exposure area" of a CRNS sensor covers hundreds of meters — much larger than any conventional soil moisture probe. The footprint calculator you have open quantifies exactly this area.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — First Look</div>
+      <ol>
+        <li>Click the <strong>🗺 Map & Footprint</strong> tab at the top.</li>
+        <li>Click anywhere on the map to place the sensor. You will see <strong>five coloured circles</strong> appear around the sensor location.</li>
+        <li>Each ring encloses a fraction of the total detected neutron signal: 25%, 50%, 75%, <strong>86%</strong> (gold — the standard), and 90%.</li>
+        <li>Look at the sidebar. Note the values of <span class="lrn-key">R₈₆</span> (horizontal footprint radius) and <span class="lrn-key">D₈₆</span> (effective sensing depth).</li>
+      </ol>
+      <div class="try-note">The footprint radius is typically 100–300 m, and the sensing depth is typically 15–80 cm — both depend on soil moisture and atmospheric conditions.</div>
+    </div>`,
+    quiz:[
+      {q:'Why do CRNS sensors measure fewer neutrons when soil is wetter?',
+       opts:['Wet soil absorbs more cosmic radiation from space','Hydrogen in water moderates and absorbs fast neutrons','Wetter soils are denser and block the sensor signal','Rain interferes with the sensor electronics'],
+       ans:1, expl:'Hydrogen atoms in soil water efficiently slow (moderate) and absorb fast neutrons because they have nearly the same mass as a neutron. More water → more hydrogen → fewer fast neutrons detected.'},
+      {q:'Which of the following best describes the CRNS footprint?',
+       opts:['The area directly below the sensor antenna','The soil volume sampled by a TDR probe inserted next to the sensor','The surrounding area whose soil moisture influences the neutron count','The height column of air above the sensor'],
+       ans:2, expl:'The footprint is the surrounding 2D area from which neutrons originate that are eventually counted by the sensor. Soil moisture in this area collectively determines the measured neutron count.'}
+    ]
+  },
+  {
+    id:'horizontal', title:'Horizontal Footprint', icon:'⭕',
+    content:`
+    <div class="lrn-card">
+      <h2>⭕ The Horizontal Footprint — How Far Does the Sensor See?</h2>
+      <p>The radial weighting function <strong>Wr(r)</strong> describes how much each ring of soil at distance r from the sensor contributes to the total neutron count. It follows a <strong>double-exponential decay</strong> — highest near the sensor, dropping off rapidly with distance.</p>
+      <p>The footprint radius enclosing X% of signal is called <strong>R_X</strong>. The most widely used metric is <strong>R₈₆</strong> — the radius within which 86% of all detected neutrons originated. This is the standard CRNS footprint (Schron et al. 2017).</p>
+      <h3>What controls footprint size?</h3>
+      <ul>
+        <li><strong>Soil moisture θ</strong> — Drier soil → neutrons travel further → larger footprint</li>
+        <li><strong>Air humidity</strong> — More atmospheric water vapour → neutrons lose energy sooner → smaller footprint</li>
+        <li><strong>Altitude / Air pressure</strong> — Higher altitude → thinner air → neutrons travel further → slightly larger footprint</li>
+        <li><strong>Vegetation</strong> — Vegetation holds water → acts like humidity correction → reduces footprint</li>
+        <li><strong>Sensor height h_s</strong> — Elevating sensor reduces near-field weighting → expands footprint slightly</li>
+      </ul>
+      <div class="lrn-insight"><b>Rule of thumb:</b> R₈₆ is typically 130–250 m for typical agricultural conditions. It expands in dry years and contracts during rain events or in humid climates.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Soil Moisture Effect</div>
+      <ol>
+        <li>In the sidebar, find the <strong>Soil moisture θ</strong> slider.</li>
+        <li>Set θ = <strong>0.05</strong> (very dry soil). Note R₈₆ in the sidebar.</li>
+        <li>Now increase θ to <strong>0.40</strong> (saturated soil). Watch the gold circle on the map shrink.</li>
+        <li>Record both R₈₆ values. How much did the footprint change?</li>
+      </ol>
+      <div class="try-note">Expect R₈₆ to decrease by ~50–80 m between dry and wet conditions. This is why footprint averaging periods must account for seasonal moisture variation.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Humidity Effect</div>
+      <ol>
+        <li>Reset θ to a mid-range value (~0.15).</li>
+        <li>Change <strong>Relative Humidity</strong> from 20% to 90% (keep temperature constant at 20°C).</li>
+        <li>Observe how the gold R₈₆ circle changes.</li>
+        <li>Then increase <strong>Temperature</strong> to 35°C while keeping RH = 90%. This increases <em>absolute</em> humidity significantly — observe the effect.</li>
+      </ol>
+      <div class="try-note">The calculator converts T and RH to absolute humidity x (g m⁻³) using the Buck (1981) equation. It is absolute humidity — not relative — that physically affects neutron transport.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Sensor Height</div>
+      <ol>
+        <li>Set sensor height <strong>h_s = 0 m</strong> (ground level). Record R₈₆.</li>
+        <li>Increase h_s to <strong>3 m</strong>. Observe how the footprint expands.</li>
+        <li>Explain in your own words: why does elevating the sensor expand the footprint?</li>
+      </ol>
+      <div class="try-note">An elevated sensor "sees" more of the far-field and relatively less of the near-field. Near-field weight is suppressed by the height correction factor, so more distant rings contribute proportionally more — expanding R₈₆.</div>
+    </div>`,
+    quiz:[
+      {q:'What happens to R₈₆ when soil moisture increases from 0.05 to 0.40 m³/m³?',
+       opts:['R₈₆ increases — wetter soil sends neutrons further','R₈₆ decreases — more hydrogen absorbs neutrons closer to the sensor','R₈₆ stays the same — only air humidity affects footprint size','R₈₆ first increases then decreases'],
+       ans:1, expl:'Higher soil moisture means more hydrogen near the sensor. Neutrons lose their energy and are absorbed closer to the sensor, so the contribution of distant rings decreases — R₈₆ shrinks.'},
+      {q:'A CRNS site is located at high altitude (3000 m a.s.l.). Compared to sea level (same θ and humidity), you would expect:',
+       opts:['A smaller footprint because altitude increases sensor sensitivity','A larger footprint because thinner air allows neutrons to travel further','No change, altitude only affects the neutron count rate','A larger depth footprint but no change in horizontal footprint'],
+       ans:1, expl:'At higher altitudes the atmosphere is less dense, so neutrons collide less frequently with air molecules and travel further before reaching the sensor — the footprint expands. This is accounted for via the pressure correction factor.'}
+    ]
+  },
+  {
+    id:'depth', title:'Depth Sensing', icon:'📏',
+    content:`
+    <div class="lrn-card">
+      <h2>📏 How Deep Does the CRNS See?</h2>
+      <p>While horizontal footprint can extend hundreds of metres, the CRNS is only sensitive to the <strong>upper soil profile</strong>. The depth weighting function <strong>Wd(d, r)</strong> describes how much each soil layer at depth d contributes to the detected signal.</p>
+      <p>The e-folding depth <strong>D₈₆</strong> is the depth above which 86% of the vertical signal originates. It is typically <strong>15–60 cm</strong>, depending on bulk density and soil moisture.</p>
+      <p>The depth formula (Köhli et al. 2015, Schrön et al. 2017 — <em>neptoon</em> implementation):</p>
+      <div class="lrn-fig" style="text-align:left;padding:14px 18px">
+        <code style="font-size:12px;font-family:var(--mono);line-height:1.8;display:block">
+          D₈₆(r) = (1/ρ_b) × [8.321 + 0.14249 × (0.96655 + e<sup>−0.01r</sup>) × (20+θ)/(0.0429+θ)]<br>
+          Wd(d, r) = exp(−2d / D₈₆(r))
+        </code>
+        <p>where ρ_b is bulk density (g/cm³), θ is volumetric soil moisture (m³/m³), r is radial distance (m).</p>
+      </div>
+      <h3>Key insight: D₈₆ depends on distance from the sensor</h3>
+      <p>Sensing depth is <em>shallower close to the sensor</em> and <em>deeper further away</em>. This is because neutrons near the sensor have undergone fewer collisions and carry more energy (deeper penetration). The depth profile shown in the <strong>Cumulative Weights</strong> tab is evaluated at R₈₆ as a representative summary.</p>
+      <div class="lrn-insight"><b>Practical impact:</b> In wet conditions D₈₆ is shallow (~15 cm) — the sensor barely sees below the topsoil. In dry conditions D₈₆ can exceed 50 cm. This means the sensor integrates different soil volumes depending on moisture state!</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Depth vs Soil Moisture</div>
+      <ol>
+        <li>Set <strong>Bulk density ρ_b = 1.4 g/cm³</strong> (typical mineral soil).</li>
+        <li>Set θ = <strong>0.05</strong> (dry). Go to the <strong>Cumulative Weights</strong> tab and read D₈₆.</li>
+        <li>Now set θ = <strong>0.40</strong> (wet). Read D₈₆ again.</li>
+        <li>By how many centimetres did the sensing depth change?</li>
+      </ol>
+      <div class="try-note">You should see D₈₆ roughly double between wet and dry conditions. This demonstrates why a single calibration depth may be insufficient across a season.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Bulk Density Effect</div>
+      <ol>
+        <li>Keep θ = 0.20. Change <strong>Bulk density</strong> between 0.8 g/cm³ (organic peat) and 1.8 g/cm³ (compacted clay).</li>
+        <li>Observe D₈₆ in the sidebar. Which soil type is sensed more deeply?</li>
+        <li>Explain why: think about the number of nuclei per unit volume as ρ_b changes.</li>
+      </ol>
+      <div class="try-note">Lighter soils (lower ρ_b) have fewer nuclei per unit volume — neutrons pass through them more easily and reach deeper layers. D₈₆ increases as ρ_b decreases.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Weight Table</div>
+      <ol>
+        <li>After running a calculation, open the <strong>Weight Table</strong> tab.</li>
+        <li>Look at the depth (Wd) columns. Note how Wd decreases with depth.</li>
+        <li>The "Cum" column shows cumulative signal fraction. Find the row where Cum crosses 0.86 — that is D₈₆.</li>
+        <li>Compare with the D₈₆ value shown in the sidebar. They should match.</li>
+      </ol>
+    </div>`,
+    quiz:[
+      {q:'D₈₆ refers to:',
+       opts:['The depth of the sensor above ground','The depth above which 86% of vertical neutron signal originates','The depth at which soil moisture is measured with a probe','The 86th percentile of the soil particle size distribution'],
+       ans:1, expl:'D₈₆ is the e-folding depth at which the cumulative depth weighting function Wd reaches 86%. It represents the effective sensing depth: 86% of all detected neutrons originated from soil above this depth.'},
+      {q:'Why does sensing depth D₈₆ decrease when soil moisture increases?',
+       opts:['The sensor is programmed to focus on shallow layers in wet conditions','More hydrogen in wet soil causes neutrons to slow and get absorbed at shallower depths','Wet soil has higher bulk density which blocks deeper neutrons','The wetter soil causes the sensor to lower its detection threshold'],
+       ans:1, expl:'More soil water means more hydrogen atoms per unit volume. Neutrons collide with hydrogen and lose energy (moderate) more quickly, so they are absorbed at shallower depths — D₈₆ decreases with wetter conditions.'}
+    ]
+  },
+  {
+    id:'weights', title:'Using the Weights', icon:'⚖️',
+    content:`
+    <div class="lrn-card">
+      <h2>⚖️ How to Use the Weighting Functions Practically</h2>
+      <p>The weighting functions Wr(r) and Wd(d) produced by this tool have direct practical applications in CRNS field work and data interpretation.</p>
+      <h3>1. Designing a soil sampling campaign</h3>
+      <p>When calibrating a CRNS sensor, you need to measure soil moisture at multiple locations within the footprint. Not all locations contribute equally — the weight table tells you exactly <em>how much each ring and each depth contributes</em>.</p>
+      <ul>
+        <li>Rings closer to the sensor have higher Wr — they need more samples</li>
+        <li>Superficial layers (0–10 cm) have higher Wd — they dominate the signal</li>
+        <li>The cumulative columns let you design a <em>stratified sampling scheme</em> that matches the sensor's sensitivity profile</li>
+      </ul>
+      <div class="lrn-insight"><b>Practical rule:</b> Allocate sample density in proportion to the Wr × Wd product at each point. Soil at 5 cm depth and 50 m from the sensor contributes far more than soil at 40 cm depth and 200 m away.</div>
+
+      <h3>2. Validating probe placement</h3>
+      <p>If you already have fixed soil moisture probes (TDR, FDR, etc.) in the field, the weights let you compute a <strong>weighted average</strong> of probe readings that should match the CRNS-derived θ:</p>
+      <div class="lrn-fig" style="text-align:left;padding:14px 18px">
+        <code style="font-size:12px;font-family:var(--mono);line-height:1.8;display:block">
+          θ_CRNS ≈ Σ [Wr(rᵢ) × Wd(dᵢ) × θᵢ] / Σ [Wr(rᵢ) × Wd(dᵢ)]
+        </code>
+        <p>where the sum is over all probe locations i, each at radial distance rᵢ and depth dᵢ.</p>
+      </div>
+
+      <h3>3. Identifying land cover heterogeneity</h3>
+      <p>Because the footprint can span 100–250 m, it often crosses multiple land cover types (irrigated / non-irrigated, field / road / pond). The weight table quantifies the contribution of each zone — enabling uncertainty quantification and targeted field investigation.</p>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Export and Analyse</div>
+      <ol>
+        <li>Set realistic field conditions (e.g. θ=0.20, RH=60%, T=25°C, ρ_b=1.4, alt=50 m).</li>
+        <li>Click <strong>↓ Export weight table (XLSX)</strong> in the sidebar.</li>
+        <li>Open the exported file. You will see columns for radial distance, Wr, cumulative Wr; and depth, Wd, cumulative Wd.</li>
+        <li>In a spreadsheet, multiply Wr by Wd for several point combinations. Which point has the highest joint weight?</li>
+      </ol>
+      <div class="try-note">The highest Wr × Wd product will be at a small radial distance and shallow depth — confirming that the near-surface, near-sensor zone dominates the CRNS signal.</div>
+    </div>
+
+    <div class="lrn-try">
+      <div class="try-head">🧪 Try it — Weighted Averaging</div>
+      <ol>
+        <li>Imagine you have three soil probes: at (r=10 m, d=5 cm), (r=80 m, d=15 cm), (r=200 m, d=30 cm) with θ values of 0.25, 0.18, 0.12 respectively.</li>
+        <li>From the Weight Table tab, read Wr and Wd for each probe location.</li>
+        <li>Compute: θ_weighted = Σ(Wr × Wd × θ) / Σ(Wr × Wd).</li>
+        <li>Is θ_weighted closer to 0.25 (near-sensor, shallow) or 0.12 (far, deep)?</li>
+      </ol>
+      <div class="try-note">The near-sensor, shallow probe dominates — so the weighted average will be much closer to 0.25 than a simple arithmetic mean of the three values would suggest.</div>
+    </div>`,
+    quiz:[
+      {q:'When allocating soil moisture sampling effort within a CRNS footprint, which zone deserves the most samples?',
+       opts:['The zone at the edge of the footprint (near R₉₀), because that is where the boundary is','The area near the sensor and at shallow depth, because Wr × Wd is highest there','Uniform sampling is best — all zones should receive equal effort','Deep layers, because they have larger volume and thus contribute more total water'],
+       ans:1, expl:'The weighting functions show that contributions peak near the sensor (high Wr) and at shallow depths (high Wd). Sampling should be proportional to Wr × Wd — concentrating near the sensor and in the upper soil layers.'},
+      {q:'A CRNS sensor reads θ = 0.22 m³/m³. A single TDR probe 150 m away at 30 cm depth reads θ = 0.15. A likely explanation is:',
+       opts:['The CRNS sensor is miscalibrated and reads too high','The soil near the sensor and/or at shallow depth is wetter than at 150 m / 30 cm depth, and those zones dominate the CRNS reading','The TDR probe is located outside the footprint and should be ignored','CRNS systematically overestimates θ at distances beyond 100 m'],
+       ans:1, expl:'Near the sensor and at shallow depth, soil moisture has a disproportionately large effect on the CRNS reading (high Wr × Wd). A probe at 150 m depth at 30 cm has low joint weight — its reading of 0.15 is largely diluted in the weighted average. Wetter near-sensor, near-surface conditions can easily drive the CRNS reading up to 0.22.'}
+    ]
+  },
+  {
+    id:'scenarios', title:'Scenarios & Comparisons', icon:'🔬',
+    content:`
+    <div class="lrn-card">
+      <h2>🔬 Scenario Comparisons — Putting It All Together</h2>
+      <p>In this section you will compare footprints under contrasting environmental conditions to build intuition for CRNS footprint dynamics.</p>
+    </div>
+
+    <div class="lrn-card">
+      <h3>📋 Scenario A — Irrigated field, humid summer day</h3>
+      <p><strong>Settings:</strong> θ = 0.35, T = 30°C, RH = 80%, alt = 50 m, ρ_b = 1.3, vh = 0.5 m, h_s = 1.0 m</p>
+      <div class="lrn-try">
+        <div class="try-head">🧪 Try it</div>
+        <ol>
+          <li>Enter the Scenario A settings in the sidebar.</li>
+          <li>Record R₈₆, D₈₆, and absolute humidity x from the sidebar chips.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="lrn-card">
+      <h3>📋 Scenario B — Semi-arid dryland, dry season</h3>
+      <p><strong>Settings:</strong> θ = 0.05, T = 38°C, RH = 20%, alt = 800 m, ρ_b = 1.5, vh = 0.0 m, h_s = 1.0 m</p>
+      <div class="lrn-try">
+        <div class="try-head">🧪 Try it</div>
+        <ol>
+          <li>Enter the Scenario B settings in the sidebar.</li>
+          <li>Record R₈₆, D₈₆, and absolute humidity x.</li>
+          <li>Compare with Scenario A. Fill in the table below mentally (or on paper):</li>
+        </ol>
+        <div class="try-note">
+          <table style="border-collapse:collapse;width:100%;font-size:12px;font-family:var(--mono)">
+            <tr style="background:#e8ecf4"><th style="padding:6px;border:1px solid #ccd;text-align:left">Metric</th><th style="padding:6px;border:1px solid #ccd">Scenario A</th><th style="padding:6px;border:1px solid #ccd">Scenario B</th><th style="padding:6px;border:1px solid #ccd">Larger?</th></tr>
+            <tr><td style="padding:6px;border:1px solid #ccd">R₈₆ (m)</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td></tr>
+            <tr><td style="padding:6px;border:1px solid #ccd">D₈₆ (cm)</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td></tr>
+            <tr><td style="padding:6px;border:1px solid #ccd">x (g/m³)</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td><td style="padding:6px;border:1px solid #ccd;text-align:center">?</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="lrn-card">
+      <h3>📋 Scenario C — Effect of a rain event</h3>
+      <p>Simulate before and after a heavy rain event at the same site (T=22°C, RH=65%, alt=100 m, ρ_b=1.4, vh=0.1 m):</p>
+      <ul>
+        <li><strong>Before rain:</strong> θ = 0.10</li>
+        <li><strong>After rain:</strong> θ = 0.38</li>
+      </ul>
+      <div class="lrn-try">
+        <div class="try-head">🧪 Try it</div>
+        <ol>
+          <li>Enter the "Before rain" settings. Record R₈₆ and D₈₆.</li>
+          <li>Change only θ to 0.38 (After rain). Record again.</li>
+          <li>Calculate the percentage change in R₈₆: (R_after − R_before) / R_before × 100%.</li>
+          <li>What implications does this have for comparing CRNS data from different days?</li>
+        </ol>
+        <div class="try-note">Footprint size changes substantially with rain events. When comparing CRNS readings over time, remember that you are not always sampling exactly the same soil volume!</div>
+      </div>
+    </div>
+
+    <div class="lrn-card">
+      <h3>📋 Scenario D — Vegetation correction</h3>
+      <p>Explore how a dense crop canopy affects the footprint (T=25°C, RH=55%, θ=0.20, alt=20 m, ρ_b=1.35):</p>
+      <ul>
+        <li><strong>Bare soil:</strong> vh = 0.0 m</li>
+        <li><strong>Short grass:</strong> vh = 0.3 m</li>
+        <li><strong>Maize at peak:</strong> vh = 2.5 m</li>
+      </ul>
+      <div class="lrn-try">
+        <div class="try-head">🧪 Try it</div>
+        <ol>
+          <li>Run all three vegetation heights and record R₈₆ for each.</li>
+          <li>The vegetation correction adds an equivalent humidity term: taller vegetation holds more intercepted water, reducing the footprint just as higher humidity does.</li>
+          <li>Is the reduction in R₈₆ from bare soil to maize larger or smaller than the reduction from dry to wet soil in Scenario C?</li>
+        </ol>
+      </div>
+    </div>`,
+    quiz:[
+      {q:'All else equal, which environment has the LARGEST CRNS footprint (R₈₆)?',
+       opts:['Irrigated rice paddy at sea level on a humid day','Semi-arid dryland at 1500 m altitude on a dry day','Tropical rainforest at sea level in the wet season','Saturated peatland at sea level'],
+       ans:1, expl:'R₈₆ is maximised by: dry soil (low θ), low atmospheric humidity, high altitude (low pressure), and no vegetation. A semi-arid dryland at altitude with low humidity checks all these boxes — large footprint.'},
+      {q:'A researcher uses CRNS data from January (θ=0.08) and July (θ=0.36) to track long-term soil moisture trends. A key consideration is:',
+       opts:['CRNS is unreliable in summer due to temperature effects on the detector','The footprint changes between seasons, so the sensor is sampling different spatial extents','The calibration curve is seasonal and must be recalibrated monthly','None — R₈₆ is a fixed property of the sensor hardware'],
+       ans:1, expl:'R₈₆ can change by 50–100 m between dry and wet seasons. The "area" the sensor is averaging over is not constant — this must be accounted for when interpreting temporal CRNS data, especially near heterogeneous boundaries.'}
+    ]
+  }
+];
+
+let learnCurrent = 0;
+const learnProgress = new Set();
+
+function initLearn(){
+  const root = document.getElementById('learn-root');
+  root.innerHTML = buildLearnHTML();
+  showLearnSection(0);
+}
+
+function buildLearnHTML(){
+  const progDots = LEARN_SECTIONS.map((s,i)=>`<div class="lrn-prog-dot" id="lp${i}" onclick="showLearnSection(${i})" title="${s.title}"></div>`).join('');
+  const navBtns = LEARN_SECTIONS.map((s,i)=>`<div class="lrn-nav-btn" id="ln${i}" onclick="showLearnSection(${i})">${s.icon} ${s.title}</div>`).join('');
+
+  const sections = LEARN_SECTIONS.map((s,i)=>{
+    const quizHTML = s.quiz ? buildQuiz(s.quiz, i) : '';
+    return `<div class="lrn-section" id="ls${i}">
+      ${s.content}
+      ${quizHTML}
+      <div class="lrn-footer">
+        <button class="lrn-footer-btn lrn-prev" onclick="navLearn(-1)" ${i===0?'style="visibility:hidden"':''}>← Previous</button>
+        <span class="lrn-step-label">Section ${i+1} of ${LEARN_SECTIONS.length}</span>
+        <button class="lrn-footer-btn lrn-next" onclick="navLearn(1)">${i===LEARN_SECTIONS.length-1?'✓ Complete':'Next →'}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="lrn-wrap">
+    <div class="lrn-hero">
+      <h1>📚 CRNS Learning Module</h1>
+      <p>Work through these interactive lessons to understand how Cosmic-Ray Neutron Sensors work, what controls their footprint, and how to use weighting functions in practice. Use the calculator alongside each lesson to explore the physics hands-on.</p>
+      <div class="lrn-progress">${progDots}</div>
+    </div>
+    <div class="lrn-nav">${navBtns}</div>
+    ${sections}
+  </div>`;
+}
+
+function buildQuiz(questions, secIdx){
+  const qs = questions.map((q,qi)=>{
+    const opts = q.opts.map((o,oi)=>`<label><input type="radio" name="q${secIdx}_${qi}" value="${oi}"> ${o}</label>`).join('');
+    return `<div class="lrn-q">
+      <p>${qi+1}. ${q.q}</p>
+      <div class="lrn-opt">${opts}</div>
+      <div class="lrn-feedback" id="fb${secIdx}_${qi}"></div>
+    </div>`;
+  }).join('');
+  return `<div class="lrn-quiz-wrap">
+    <h3>🎓 Check Your Understanding</h3>
+    ${qs}
+    <button class="lrn-check-btn" onclick="checkQuiz(${secIdx})">Check answers</button>
+  </div>`;
+}
+
+function showLearnSection(idx){
+  learnCurrent = idx;
+  LEARN_SECTIONS.forEach((_,i)=>{
+    const s=document.getElementById(`ls${i}`);
+    const n=document.getElementById(`ln${i}`);
+    const p=document.getElementById(`lp${i}`);
+    if(s) s.classList.toggle('active', i===idx);
+    if(n) n.classList.toggle('active', i===idx);
+    if(p){
+      p.classList.toggle('active', i===idx);
+      p.classList.toggle('done', learnProgress.has(i));
+    }
+  });
+  document.getElementById('p-learn').scrollTop = 0;
+}
+
+function navLearn(dir){
+  const next = learnCurrent + dir;
+  if(next < 0 || next >= LEARN_SECTIONS.length) return;
+  learnProgress.add(learnCurrent);
+  showLearnSection(next);
+  // Update progress dots
+  LEARN_SECTIONS.forEach((_,i)=>{
+    const p=document.getElementById(`lp${i}`);
+    if(p) p.classList.toggle('done', learnProgress.has(i));
+  });
+}
+
+function checkQuiz(secIdx){
+  const qs = LEARN_SECTIONS[secIdx].quiz;
+  let allRight = true;
+  qs.forEach((q,qi)=>{
+    const sel = document.querySelector(`input[name="q${secIdx}_${qi}"]:checked`);
+    const fb = document.getElementById(`fb${secIdx}_${qi}`);
+    if(!sel){ fb.style.display='block'; fb.className='lrn-feedback wrong'; fb.textContent='Please select an answer.'; allRight=false; return; }
+    const ans = parseInt(sel.value);
+    fb.style.display='block';
+    if(ans === q.ans){
+      fb.className='lrn-feedback correct';
+      fb.innerHTML='✓ Correct! ' + q.expl;
+    } else {
+      fb.className='lrn-feedback wrong';
+      fb.innerHTML='✗ Not quite. ' + q.expl;
+      allRight=false;
+    }
+  });
+  if(allRight){ learnProgress.add(secIdx); const p=document.getElementById(`lp${secIdx}`); if(p) p.classList.add('done'); }
+}
+
+
 </script>
 </body>
 </html>
